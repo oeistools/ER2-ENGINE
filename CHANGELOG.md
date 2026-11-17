@@ -14,6 +14,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The web no longer loads Google Fonts (sin-google-fonts.scss: \$web-font-path: false; no font links).
+
 - ER2 is on PyPI: the documentation and `install.sh` say
   `uv tool install er2`, and CI installs a pinned release (`er2==0.7.0`)
   instead of ER2's `main` branch; the clean-install job takes the latest.

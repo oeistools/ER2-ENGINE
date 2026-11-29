@@ -113,7 +113,7 @@ run_case errors \
 
 run_case config \
   present '12345'               'the prelude is executed' \
-  present '<code>(x + 1)^2</code>' 'latex: false shows plain text'
+  present '<code>x^2 + 2*x + 1</code>' 'latex: false shows plain text'
 
 run_case asis \
   present '<h2'                 'output: asis is interpreted as markdown' \
@@ -124,14 +124,15 @@ run_case inline \
   present 'has 21 digits'             'inline code sees the state of earlier cells' \
   present 'position: 42'              'an inline expression is ER2 (exact integers)' \
   present 'applies: 1/2'              'an inline expression is ER2 (exact division)' \
-  present 'math inline">\(\left(x + 1\right)^{2}\)' 'inline latex() is inline maths' \
+  present 'math inline">\(x^{2} + 2 x + 1\)' 'inline latex() is inline maths' \
   present '`{er2} p`'                 'inline code inside a fenced block is left alone' \
   present 'still works: 1024'         'substitution resumes after a fenced block' \
   present '<code>```{er2}</code>'     'a code span showing a cell fence is not evaluated' \
   present '<code>`{er2}`</code>'      'a bare {er2} with no expression is not evaluated'
 
 run_case display \
-  present 'math display">\[x^{3} + 3 x^{2} + 3 x + 1\]' 'a SymPy value is display maths' \
+  present 'math display">\[\sqrt{x} + \frac{x^{3}}{3}\]' 'a SymPy value is display maths' \
+  present 'math inline">\(x^{3} + 3 x^{2} + 3 x + 1\)' 'an ER2 polynomial is inline maths, as in a notebook' \
   present 'math display">\[\frac{x^{2}}{2}\]'           'show() is display maths' \
   absent  '2^3 * 3^2 * 5'       'a trailing ; suppresses the value' \
   present '<code>a plain string</code>' 'a string is shown as text, without quotes' \

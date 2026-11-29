@@ -85,7 +85,8 @@ check_er2() {
 
   # A working ER2 must actually evaluate ER2: ^ is a power, / is exact.
   local answer
-  answer="$(printf 'import er2\nfrom er2 import prelude\nprint(eval(er2.preparse("2^10 + 1/2"), prelude.namespace()))\n' \
+  # compile_er2 makes / exact (ER2 >= 0.8, its D22); before, preparse did
+  answer="$(printf 'import er2\nfrom er2 import prelude\ntry:\n    from er2.preparser import compile_er2\n    code = compile_er2(er2.preparse("2^10 + 1/2"), "<check>", "eval")\nexcept ImportError:\n    code = er2.preparse("2^10 + 1/2")\nprint(eval(code, prelude.namespace()))\n' \
             | "$py" - 2>&1 | tr -d '[:space:]')"
   if [ "$answer" = "2049/2" ]; then
     ok "ER2 evaluates 2^10 + 1/2 exactly"

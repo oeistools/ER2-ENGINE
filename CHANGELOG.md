@@ -12,6 +12,16 @@ All notable changes to this project are documented here. The format follows
   on PARI, elliptic curves and the arithmetic functions are available in
   `{er2}` cells. ER2's documentation now cites this extension (ER2's D31).
 
+### Fixed
+
+- With ER2 0.8 or later, `/` and `**` in cells and inline code are exact
+  again (`2^10 + 1/2` is `2049/2`, not `1024.5`): the runner and
+  `install.sh` compile the preparsed code with ER2's `exact_tree`, as ER2
+  does, instead of evaluating it straight.
+- The tests expect ER2 0.9's canonical forms (`expand` is the default
+  form of a polynomial) and check that a polynomial, now an ER2
+  `RationalFunction`, is inline maths, as in a notebook.
+
 ### Added
 
 - A logo, in the style of PARI-GP-ENGINE's and in ER2's colours, with a

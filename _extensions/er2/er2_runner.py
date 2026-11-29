@@ -175,11 +175,12 @@ class Runner:
         self.outputs = []
         try:
             with Capture(self):
-                code = compile(
+                tree = ast.parse(
                     preparse(expression.strip(), "<inline>"),
                     "<inline>",
                     "eval",
                 )
+                code = compile(exact(tree, "<inline>"), "<inline>", "eval")
                 self.prelude.inject(self.namespace, code)
                 value = eval(code, self.namespace)
         except KeyboardInterrupt:
@@ -207,7 +208,7 @@ class Runner:
             source.splitlines(keepends=True),
             filename,
         )
-        tree = ast.parse(preparse(source, filename), filename)
+        tree = exact(ast.parse(preparse(source, filename), filename), filename)
         last = None
         if (
             tree.body
@@ -238,6 +239,21 @@ class Runner:
             )
             self.outputs.append({"type": "figure", "name": name})
         pyplot.close("all")
+
+
+def exact(tree, filename):
+    """Make ``/`` and ``**`` exact, as ER2 compiles its code.
+
+    Since ER2 0.8 (its D22) integers are plain ``int`` and the preparser
+    leaves ``/`` alone: ``er2.preparser.exact_tree`` makes it exact on the
+    syntax tree, so ``1/3`` is ``1/3`` and not ``0.333...``.  Without it,
+    as in ER2 0.7, the tree is returned as it is.
+    """
+    try:
+        from er2.preparser import exact_tree
+    except ImportError:
+        return tree
+    return exact_tree(tree, filename)
 
 
 def preparse(source, filename):

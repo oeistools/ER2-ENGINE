@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- CI, the site and releases install ER2 0.9.0 (was 0.7.0): the symbolic core
+  on PARI, elliptic curves and the arithmetic functions are available in
+  `{er2}` cells. ER2's documentation now cites this extension (ER2's D31).
+
 ### Added
 
 - A logo, in the style of PARI-GP-ENGINE's and in ER2's colours, with a

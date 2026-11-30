@@ -49,8 +49,9 @@ factor(x^2 - 1), phi(2^61 - 1), 1/3
 | **Install** | `quarto add oeistools/ER2-ENGINE` |
 | **Licence** | MIT |
 
-**Status: 0.1.0, the first release.** See [PLAN.md](PLAN.md) for the
-milestones and the decisions behind the design.
+**Status: 0.2.0** (2026-11-30), for ER2 0.9; what changed is in
+[CHANGELOG.md](CHANGELOG.md). See [PLAN.md](PLAN.md) for the milestones
+and the decisions behind the design.
 
 ## Why an engine, when ER2 already runs in Quarto
 

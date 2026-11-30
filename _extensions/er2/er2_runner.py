@@ -36,11 +36,20 @@ import sys
 import tempfile
 import tokenize
 import traceback
+import warnings
 
 # Matplotlib must never pick a GUI backend while rendering: with no
 # display it would fall back to Agg *silently* and every figure would be
 # lost (ER2 ARCHITECTURE.md §1.3).  Agg is set before anything imports it.
 os.environ.setdefault("MPLBACKEND", "Agg")
+# With Agg, plt.show() warns that it cannot show a window; the figure is
+# saved after the cell anyway, and plt.show() ends most plotting code
+# written for notebooks, so the warning would only clutter the document.
+warnings.filterwarnings(
+    "ignore",
+    message="FigureCanvasAgg is non-interactive",
+    category=UserWarning,
+)
 
 MISSING_ER2 = (
     "ER2-ENGINE: this Python ({python}) cannot import er2.\n\n"

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-11-30
+
 ### Added
 
 - A logo, in the style of PARI-GP-ENGINE's and in ER2's colours, with a
@@ -27,8 +29,11 @@ All notable changes to this project are documented here. The format follows
   again (`2^10 + 1/2` is `2049/2`, not `1024.5`): the runner and
   `install.sh` compile the preparsed code with ER2's `exact_tree`, as ER2
   does, instead of evaluating it straight.
+- `plt.show()`, which ends most plotting code written for notebooks, no
+  longer adds Matplotlib's "FigureCanvasAgg is non-interactive" warning to
+  the cell's output; the figure is saved as before.
 
-## [0.1.0] — 2026-09-25
+## [0.1.0] - 2026-09-25
 
 The first release: ER2 as a Quarto language, with ` ```{er2} ` cells that
 execute in one ER2 session per document, without Jupyter.

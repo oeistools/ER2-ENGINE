@@ -177,7 +177,8 @@ if wanted figures; then
       present 'alt="A staircase plot"'  'fig-alt becomes the alt text' \
       present 'href="#fig-primes"'      'a labelled figure can be cross-referenced' \
       present 'Figure&nbsp;1'           'a labelled figure is numbered' \
-      present 'figure-er2/cell-2-1.svg' 'an unlabelled figure is saved too'
+      present 'figure-er2/cell-2-1.svg' 'an unlabelled figure is saved too' \
+      absent  'non-interactive'         'plt.show() adds no warning'
 
     echo "• figures (non-HTML)"
     rm -rf tests/cases/figures_files

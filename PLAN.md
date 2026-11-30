@@ -136,7 +136,7 @@ a Matplotlib figure with a cross-reference, and a frozen document.
 5. GitHub Actions: `test.yml` (Linux, macOS; fails if the committed
    `er2.js` is stale), `clean-install.yml` weekly, `release.yml` on `v*`
    tags, `pages.yml`.
-6. `make bump-version`, `release-check`, `tag`, `package`, `lint`, `fmt`.
+6. `make bump-version`, `release-check`, `tag`, `package`, `lint`, `format`.
 
 **Acceptance:** CI green on Linux and macOS; the published release installs
 with `quarto add` and renders a document with execution, inline code,

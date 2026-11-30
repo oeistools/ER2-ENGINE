@@ -1,3 +1,4 @@
+# (c) ER2-ENGINE 2026
 name: release
 
 on:
@@ -32,8 +33,10 @@ jobs:
       - uses: astral-sh/setup-uv@v10.2.0
 
       - name: Install ER2
-        # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14 only; with a newer Python
-        # (macOS picked 3.15, 2026-11) it builds from source and fails without PARI
+        # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14 only;
+        # with a newer Python
+        # (macOS picked 3.15, 2026-11) it builds from source and fails without
+        # PARI
         run: uv tool install --python 3.14 --with matplotlib er2==0.9.0
 
       - uses: quarto-dev/quarto-actions/setup@v2
@@ -84,7 +87,8 @@ jobs:
             echo "quarto add oeistools/ER2-ENGINE@$tag"
             echo '```'
             echo
-            echo 'Or download an archive below and unpack it into `_extensions/`.'
+            echo 'Or download an archive below and unpack it into' \
+              '`_extensions/`.'
           } >> release-notes.md
           cat release-notes.md
 
@@ -116,8 +120,10 @@ jobs:
       - uses: astral-sh/setup-uv@v10.2.0
 
       - name: Install ER2
-        # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14 only; with a newer Python
-        # (macOS picked 3.15, 2026-11) it builds from source and fails without PARI
+        # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14 only;
+        # with a newer Python
+        # (macOS picked 3.15, 2026-11) it builds from source and fails without
+        # PARI
         run: uv tool install --python 3.14 --with matplotlib er2==0.9.0
 
       - uses: quarto-dev/quarto-actions/setup@v2
@@ -125,4 +131,6 @@ jobs:
           version: 1.9.38
 
       - name: Install the published release and render with it
-        run: ./tests/clean-install.sh "${{ github.event.inputs.tag || github.ref_name }}"
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: ./tests/clean-install.sh "$TAG"

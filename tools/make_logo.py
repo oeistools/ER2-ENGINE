@@ -1,3 +1,4 @@
+# (c) ER2-ENGINE 2026
 """Generate the ER2-ENGINE logo into assets/: logo, logo-dark and logo-mark.
 
     uvx --with cairosvg python tools/make_logo.py

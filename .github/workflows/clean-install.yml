@@ -1,3 +1,4 @@
+# (c) ER2-ENGINE 2026
 name: clean-install
 
 # Install the published extension the way a user does and render with it.
@@ -13,7 +14,8 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Release to install (e.g. v0.1.0), or --local for this tree"
+        description: >-
+          Release to install (e.g. v0.1.0), or --local for this tree
         required: false
         default: ""
 
@@ -31,8 +33,10 @@ jobs:
       - uses: astral-sh/setup-uv@v10.2.0
 
       - name: Install ER2
-        # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14 only; with a newer Python
-        # (macOS picked 3.15, 2026-11) it builds from source and fails without PARI
+        # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14 only;
+        # with a newer Python
+        # (macOS picked 3.15, 2026-11) it builds from source and fails without
+        # PARI
         run: uv tool install --python 3.14 --with matplotlib er2
 
       - uses: quarto-dev/quarto-actions/setup@v2

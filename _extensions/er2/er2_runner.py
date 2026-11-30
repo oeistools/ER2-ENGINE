@@ -1,3 +1,4 @@
+# (c) ER2-ENGINE 2026
 """Execute the ER2 cells of one Quarto document (the ER2-ENGINE runner).
 
 The engine (``er2.js``) starts this script once per document with a

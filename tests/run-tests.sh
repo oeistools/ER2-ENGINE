@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# (c) ER2-ENGINE 2026
+# The expected markers contain literal backticks ({er2} code spans), so
+# they are single-quoted on purpose.
+# shellcheck disable=SC2016
 # Render every test document and check the output for the expected markers.
 #
 #   ./tests/run-tests.sh          run all tests

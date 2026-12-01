@@ -3,14 +3,15 @@
 # The expected markers contain literal backticks ({er2} code spans), so
 # they are single-quoted on purpose.
 # shellcheck disable=SC2016
-# Render every test document and check the output for the expected markers.
+# Render every test document and check the output for the expected
+# markers.
 #
 #   ./tests/run-tests.sh          run all tests
 #   ./tests/run-tests.sh state    run tests whose name matches "state"
 #
 # The engine finds ER2 the way it does for a user: $ER2_PYTHON, else the
-# interpreter of the `er2` command on PATH. Set ER2_PYTHON to test against a
-# particular ER2 checkout.
+# interpreter of the `er2` command on PATH. Set ER2_PYTHON to test
+# against a particular ER2 checkout.
 set -uo pipefail
 
 cd "$(dirname "$0")/.." || exit 1
@@ -21,11 +22,13 @@ mkdir -p "$LOG"
 
 red()    { printf '\033[31m%s\033[0m\n' "$*"; }
 green()  { printf '\033[32m%s\033[0m\n' "$*"; }
+pass()   { green "  PASS  $*"; PASS=$((PASS+1)); }
+fail()   { red   "  FAIL  $*"; FAIL=$((FAIL+1)); }
 yellow() { printf '\033[33m%s\033[0m\n' "$*"; }
 
 # The Python the engine will use, found the same way the engine finds it
-# (src/er2.ts, resolvePython): $ER2_PYTHON, else the interpreter the `er2`
-# command was installed with, else python3.
+# (src/er2.ts, resolvePython): $ER2_PYTHON, else the interpreter the
+# `er2` command was installed with, else python3.
 er2_python() {
   if [ -n "${ER2_PYTHON:-}" ]; then echo "$ER2_PYTHON"; return; fi
   local er2 first second
@@ -34,13 +37,16 @@ er2_python() {
     *.exe|*.EXE)
       # A Windows launcher keeps the interpreter as text near its end.
       local found
-      found=$(tail -c 65536 "$er2" | LC_ALL=C grep -aoE '[A-Za-z]:\\[^"<>|*?]*pythonw?\.exe' | tail -1)
+      found=$(tail -c 65536 "$er2" \
+        | LC_ALL=C grep -aoE '[A-Za-z]:\\[^"<>|*?]*pythonw?\.exe' \
+        | tail -1)
       echo "${found:-python}"; return ;;
   esac
   first=$(head -1 "$er2"); second=$(sed -n 2p "$er2")
   case "$first" in
     '#!/bin/sh'*)
-      # pip's wrapper for a path with spaces: '''exec' "/path/python" ...
+      # pip's wrapper for a path with spaces: '''exec' "/path/python"
+      # ...
       second=${second#\'\'\'exec\' \"}; echo "${second%%\"*}" ;;
     '#!/usr/bin/env '*) echo "${first#\#!/usr/bin/env }" ;;
     '#!'*)              echo "${first#\#!}" ;;
@@ -56,16 +62,17 @@ check() {
   if grep -qF -- "$pat" "$file"; then found=yes; else found=no; fi
   if { [ "$mode" = present ] && [ "$found" = yes ]; } ||
      { [ "$mode" = absent ]  && [ "$found" = no  ]; }; then
-    green "  PASS  $desc"; PASS=$((PASS+1))
+    pass "$desc"
   else
-    red   "  FAIL  $desc (expected $mode: $pat)"; FAIL=$((FAIL+1))
+    fail "$desc (expected $mode: $pat)"
   fi
 }
 
 render() {
   local qmd="$1"
   if ! quarto render "$qmd" --to html >"$LOG/render.log" 2>&1; then
-    red "  ERROR rendering $qmd"; sed 's/^/        /' "$LOG/render.log" | tail -20
+    red "  ERROR rendering $qmd"
+    sed 's/^/        /' "$LOG/render.log" | tail -20
     return 1
   fi
   return 0
@@ -84,12 +91,16 @@ run_case() {
   done
 }
 
-echo "quarto $(quarto --version)   python $PY   er2 $("$PY" -c 'import er2; print(er2.__version__)' 2>/dev/null || echo MISSING)"
+er2_version=$("$PY" -c 'import er2; print(er2.__version__)' 2>/dev/null \
+  || echo MISSING)
+echo "quarto $(quarto --version)   python $PY   er2 $er2_version"
 echo
 
 run_case state \
-  present '<code>42'           'a variable set in cell 1 is visible in cell 2' \
-  present '(x - 1)*(x + 1)'     'a symbol declared with sym survives the cell' \
+  present '<code>42' \
+    'a variable set in cell 1 is visible in cell 2' \
+  present '(x - 1)*(x + 1)' \
+    'a symbol declared with sym survives the cell' \
   present 'sourceCode er2'      'code is highlighted with the ER2 definition'
 
 run_case options \
@@ -105,7 +116,8 @@ run_case options \
   present 'STDOUT_KEPT<'        'warning: false keeps stdout'
 
 run_case errors \
-  present 'cell-output-error'   'Python exceptions are marked as error output' \
+  present 'cell-output-error' \
+    'Python exceptions are marked as error output' \
   present 'ZeroDivisionError: division by zero' 'the exception is shown' \
   present '&lt;cell 1&gt;", line 2' 'the traceback names the cell and line' \
   absent  'er2_runner.py'       'the runner is hidden from tracebacks' \
@@ -125,68 +137,88 @@ run_case asis \
 
 run_case inline \
   present 'is 100000000000000000039'  'inline code is evaluated' \
-  present 'has 21 digits'             'inline code sees the state of earlier cells' \
-  present 'position: 42'              'an inline expression is ER2 (exact integers)' \
-  present 'applies: 1/2'              'an inline expression is ER2 (exact division)' \
+  present 'has 21 digits' \
+    'inline code sees the state of earlier cells' \
+  present 'position: 42' \
+    'an inline expression is ER2 (exact integers)' \
+  present 'applies: 1/2' \
+    'an inline expression is ER2 (exact division)' \
   present 'math inline">\(x^{2} + 2 x + 1\)' 'inline latex() is inline maths' \
-  present '`{er2} p`'                 'inline code inside a fenced block is left alone' \
-  present 'still works: 1024'         'substitution resumes after a fenced block' \
-  present '<code>```{er2}</code>'     'a code span showing a cell fence is not evaluated' \
-  present '<code>`{er2}`</code>'      'a bare {er2} with no expression is not evaluated'
+  present '`{er2} p`' \
+    'inline code inside a fenced block is left alone' \
+  present 'still works: 1024' \
+    'substitution resumes after a fenced block' \
+  present '<code>```{er2}</code>' \
+    'a code span showing a cell fence is not evaluated' \
+  present '<code>`{er2}`</code>' \
+    'a bare {er2} with no expression is not evaluated'
 
 run_case display \
-  present 'math display">\[\sqrt{x} + \frac{x^{3}}{3}\]' 'a SymPy value is display maths' \
-  present 'math inline">\(x^{3} + 3 x^{2} + 3 x + 1\)' 'an ER2 polynomial is inline maths, as in a notebook' \
-  present 'math display">\[\frac{x^{2}}{2}\]'           'show() is display maths' \
+  present 'math display">\[\sqrt{x} + \frac{x^{3}}{3}\]' \
+    'a SymPy value is display maths' \
+  present 'math inline">\(x^{3} + 3 x^{2} + 3 x + 1\)' \
+    'an ER2 polynomial is inline maths, as in a notebook' \
+  present 'math display">\[\frac{x^{2}}{2}\]' \
+    'show() is display maths' \
   absent  '2^3 * 3^2 * 5'       'a trailing ; suppresses the value' \
-  present '<code>a plain string</code>' 'a string is shown as text, without quotes' \
+  present '<code>a plain string</code>' \
+    'a string is shown as text, without quotes' \
   present '<td>HTML_CELL</td>'  '_repr_html_ is raw HTML in an HTML page' \
   absent  'PLAIN_TABLE'         'the plain text is not shown beside the HTML'
 
 # Outside an HTML page the HTML form must give way to the next one.
 if wanted display; then
   echo "• display (non-HTML)"
-  if quarto render tests/cases/display.qmd --to gfm >"$LOG/display-gfm.log" 2>&1; then
-    check tests/cases/display.md absent  'er2-html-table' 'raw HTML is not emitted for gfm'
-    check tests/cases/display.md present 'PLAIN_TABLE'    'the plain text is shown instead'
+  if quarto render tests/cases/display.qmd --to gfm \
+      >"$LOG/display-gfm.log" 2>&1; then
+    check tests/cases/display.md absent 'er2-html-table' \
+      'raw HTML is not emitted for gfm'
+    check tests/cases/display.md present 'PLAIN_TABLE' \
+      'the plain text is shown instead'
   else
     red "  ERROR rendering tests/cases/display.qmd to gfm"; FAIL=$((FAIL+1))
   fi
 fi
 
-# Highlighting is a component of its own: er2.xml is ER2's syntax definition,
-# three rules on top of Python's. Assert on each rule, and on Python's still
-# being there underneath.
+# Highlighting is a component of its own: er2.xml is ER2's syntax
+# definition, three rules on top of Python's. Assert on each rule, and
+# on Python's still being there underneath.
 run_case highlight \
   present '<span class="kw">sym</span>'     'sym is a keyword' \
   present '<span class="op">^^</span>'      '^^ is an ER2 operator' \
   present '<span class="bn">3r</span>'      'a raw literal is highlighted' \
-  present '<span class="co"># a comment with sym and ^ inside</span>' 'sym in a comment is not a keyword' \
-  present '<span class="st">"sym in a string"</span>' 'sym in a string is not a keyword' \
+  present '<span class="co"># a comment with sym and ^ inside</span>' \
+    'sym in a comment is not a keyword' \
+  present '<span class="st">"sym in a string"</span>' \
+    'sym in a string is not a keyword' \
   present '<span class="cf">for</span>'     'Python keywords still highlight' \
   present '<span class="bu">range</span>'   'Python builtins still highlight'
 
-# Figures need Matplotlib in the environment ER2 runs in, which ER2 itself
-# does not depend on.
+# Figures need Matplotlib in the environment ER2 runs in, which ER2
+# itself does not depend on.
 if wanted figures; then
   if "$PY" -c 'import matplotlib' 2>/dev/null; then
     rm -rf tests/cases/figures_files
     run_case figures \
-      present 'figures_files/figure-er2/fig-primes-1.svg' 'a Matplotlib figure is saved as SVG for HTML' \
-      absent  'matplotlib.lines.Line2D' 'the repr of plot artists is not shown' \
+      present 'figures_files/figure-er2/fig-primes-1.svg' \
+        'a Matplotlib figure is saved as SVG for HTML' \
+      absent 'matplotlib.lines.Line2D' \
+        'the repr of plot artists is not shown' \
       present 'alt="A staircase plot"'  'fig-alt becomes the alt text' \
-      present 'href="#fig-primes"'      'a labelled figure can be cross-referenced' \
+      present 'href="#fig-primes"' \
+        'a labelled figure can be cross-referenced' \
       present 'Figure&nbsp;1'           'a labelled figure is numbered' \
       present 'figure-er2/cell-2-1.svg' 'an unlabelled figure is saved too' \
       absent  'non-interactive'         'plt.show() adds no warning'
 
     echo "• figures (non-HTML)"
     rm -rf tests/cases/figures_files
-    if quarto render tests/cases/figures.qmd --to gfm >"$LOG/gfm.log" 2>&1; then
+    if quarto render tests/cases/figures.qmd --to gfm \
+        >"$LOG/gfm.log" 2>&1; then
       if [ -f tests/cases/figures_files/figure-er2/fig-primes-1.png ]; then
-        green "  PASS  a PNG is written for a non-HTML format"; PASS=$((PASS+1))
+        pass "a PNG is written for a non-HTML format"
       else
-        red   "  FAIL  no PNG was written"; FAIL=$((FAIL+1))
+        fail "no PNG was written"
       fi
       check tests/cases/figures.md present '](figures_files/figure-er2/' \
         'the document references the figure file'
@@ -199,13 +231,14 @@ if wanted figures; then
   fi
 fi
 
-# Freezing: a second render must replay the cache instead of re-running ER2,
-# and the cached pandoc options must not contain an absolute path, because
-# _freeze/ is committed and replayed on other machines.
+# Freezing: a second render must replay the cache instead of re-running
+# ER2, and the cached pandoc options must not contain an absolute path,
+# because _freeze/ is committed and replayed on other machines.
 #
-# tests/freeze/ is a project of its own: Quarto honours `freeze` only when a
-# whole project is rendered, and re-executes a document rendered on its own.
-# The value is random, so a document that was re-executed cannot pass.
+# tests/freeze/ is a project of its own: Quarto honours `freeze` only
+# when a whole project is rendered, and re-executes a document rendered
+# on its own. The value is random, so a document that was re-executed
+# cannot pass.
 if wanted freeze; then
   echo "• freeze"
   rm -rf tests/freeze/_freeze tests/freeze/freeze.html
@@ -214,18 +247,19 @@ if wanted freeze; then
     quarto render tests/freeze >"$LOG/frz2.log" 2>&1
     second=$(grep -oE '[0-9]{15,}' tests/freeze/freeze.html | head -1)
     if [ -n "$first" ] && [ "$first" = "$second" ]; then
-      green "  PASS  a frozen document is not re-executed"; PASS=$((PASS+1))
+      pass "a frozen document is not re-executed"
     else
-      red   "  FAIL  the document was re-executed despite freeze: true"; FAIL=$((FAIL+1))
+      fail "the document was re-executed despite freeze: true"
     fi
     frz=$(find tests/freeze/_freeze -name '*.json' | head -1)
     if [ -n "$frz" ] && grep -q '_extensions/er2/er2.xml' "$frz" &&
        ! grep -q '"/[^"]*er2.xml"' "$frz"; then
-      green "  PASS  the cached syntax-definition path is relative"; PASS=$((PASS+1))
+      pass "the cached syntax-definition path is relative"
     else
-      red   "  FAIL  the cached syntax-definition path is not relative"; FAIL=$((FAIL+1))
+      fail "the cached syntax-definition path is not relative"
     fi
-    check tests/freeze/freeze.html present 'sourceCode er2' 'a frozen document is still highlighted'
+    check tests/freeze/freeze.html present 'sourceCode er2' \
+      'a frozen document is still highlighted'
   else
     red "  ERROR rendering the tests/freeze project"; FAIL=$((FAIL+1))
   fi
@@ -234,24 +268,30 @@ fi
 # The error case must make the render fail.
 if wanted fail-on-error; then
   echo "• fail-on-error"
-  if quarto render tests/expect-fail/fail-on-error.qmd --to html >"$LOG/fail.log" 2>&1; then
-    red   "  FAIL  an unhandled ER2 error should stop the render"; FAIL=$((FAIL+1))
+  if quarto render tests/expect-fail/fail-on-error.qmd --to html \
+      >"$LOG/fail.log" 2>&1; then
+    fail "an unhandled ER2 error should stop the render"
   else
-    green "  PASS  an unhandled ER2 error stops the render"; PASS=$((PASS+1))
-    check "$LOG/fail.log" present 'ZeroDivisionError' 'the message shows the exception'
-    check "$LOG/fail.log" present 'error: true'       'the message explains how to allow the error'
+    pass "an unhandled ER2 error stops the render"
+    check "$LOG/fail.log" present 'ZeroDivisionError' \
+      'the message shows the exception'
+    check "$LOG/fail.log" present 'error: true' \
+      'the message explains how to allow the error'
   fi
 fi
 
 # A Python without ER2 must be reported as such, not as a crash.
 if wanted missing-er2; then
   echo "• missing-er2"
-  if ER2_PYTHON=/nonexistent/python quarto render tests/expect-fail/fail-on-error.qmd \
+  if ER2_PYTHON=/nonexistent/python quarto render \
+       tests/expect-fail/fail-on-error.qmd \
        --to html >"$LOG/missing.log" 2>&1; then
-    red   "  FAIL  a missing Python should stop the render"; FAIL=$((FAIL+1))
+    fail "a missing Python should stop the render"
   else
-    check "$LOG/missing.log" present 'could not start Python' 'a missing Python is explained'
-    check "$LOG/missing.log" present 'python: /path/to/python' 'the message says how to fix it'
+    check "$LOG/missing.log" present 'could not start Python' \
+      'a missing Python is explained'
+    check "$LOG/missing.log" present 'python: /path/to/python' \
+      'the message says how to fix it'
   fi
 fi
 

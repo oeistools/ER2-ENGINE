@@ -1,17 +1,18 @@
 # (c) ER2-ENGINE 2026
-"""Generate the ER2-ENGINE logo into assets/: logo, logo-dark and logo-mark.
+"""Generate the ER2-ENGINE logo, logo-dark and logo-mark in assets/.
 
     uvx --with cairosvg python tools/make_logo.py
 
 The composition is PARI-GP-ENGINE's — a source document with a folded
-corner, a line of the language inside it, and Quarto's Q over the corner —
-so the two sibling extensions read as a family. The colours are ER2's own
-(its tools/make_logo.py): ink for the drawing, rust for the accent. In the
-wordmark the 2 is rust, as the ^2 tile is in ER2's logo.
+corner, a line of the language inside it, and Quarto's Q over the corner
+— so the two sibling extensions read as a family. The colours are ER2's
+own (its tools/make_logo.py): ink for the drawing, rust for the accent.
+In the wordmark the 2 is rust, as the ^2 tile is in ER2's logo.
 
 The PNGs are what the README and the site use; the SVGs are kept as the
-editable source. Text is rendered with IBM Plex Sans and Mono, so run this
-where those fonts are installed, and look at the PNGs before committing.
+editable source. Text is rendered with IBM Plex Sans and Mono, so run
+this where those fonts are installed, and look at the PNGs before
+committing.
 """
 
 from pathlib import Path
@@ -21,8 +22,9 @@ import cairosvg
 INK = "#100D0B"
 RUST = "#9E2F10"
 RUST_LIGHT = "#D9774F"
-# The dark variant, for GitHub's dark mode: ER2's paper colour for the ink,
-# and a lighter rust, because #9E2F10 is too dark to read on a dark page.
+# The dark variant, for GitHub's dark mode: ER2's paper colour for the
+# ink, and a lighter rust, because #9E2F10 is too dark to read on a dark
+# page.
 PAPER = "#FAF6F3"
 RUST_ON_DARK = "#E0643A"
 
@@ -33,8 +35,8 @@ MONO = "IBM Plex Mono, DejaVu Sans Mono, monospace"
 
 # Quarto's Q is geometry, not a glyph: a ring and a tail, as in
 # PARI-GP-ENGINE's mark. The document outline stops short of it on both
-# edges, so there is a gap around the Q without a mask (cairosvg does not
-# honour a mask made of text) and the background stays transparent.
+# edges, so there is a gap around the Q without a mask (cairosvg does
+# not honour a mask made of text) and the background stays transparent.
 QX, QY, QR, STROKE, GAP = 232, 206, 38, 16, 10
 _KNOCK = QR + STROKE / 2 + GAP  # radius the outline must stay out of
 _DOC_BOTTOM, _DOC_RIGHT = 236, 262
@@ -62,11 +64,12 @@ def mark(ink, rust):
 """
 
 
-# The drawing spans x = 63 (outer edge of the outline) to 282 (end of the
-# Q's tail); the wordmark is centred on it. "ER" and "2" are placed by hand
-# from their advance widths in IBM Plex Sans Bold at 76 px (97.4 and 45.6,
-# measured with fontTools): cairosvg misplaces a <tspan> under
-# text-anchor="middle", which left a gap in "ER 2" and pushed it off centre.
+# The drawing spans x = 63 (outer edge of the outline) to 282 (end of
+# the Q's tail); the wordmark is centred on it. "ER" and "2" are placed
+# by hand from their advance widths in IBM Plex Sans Bold at 76 px (97.4
+# and 45.6, measured with fontTools): cairosvg misplaces a <tspan> under
+# text-anchor="middle", which left a gap in "ER 2" and pushed it off
+# centre.
 CENTRE = 172.5
 _ER, _TWO = 97.4, 45.6
 _START = CENTRE - (_ER + _TWO) / 2

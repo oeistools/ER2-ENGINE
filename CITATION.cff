@@ -26,7 +26,9 @@ keywords:
 references:
   - type: software
     title: "ER2"
-    abstract: "Mathematical Python: symbolic syntax, exact arithmetic and PARI/GP number theory."
+    abstract: >-
+      Mathematical Python: symbolic syntax, exact arithmetic and
+      PARI/GP number theory.
     authors:
       - given-names: "Enrique"
         family-names: "Pérez Herrero"

@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # (c) ER2-ENGINE 2026
-# Install ER2-ENGINE into the current Quarto project, after checking that
-# everything it needs is present.
+# Install ER2-ENGINE into the current Quarto project, after checking
+# that everything it needs is present.
 #
-#   ./install.sh            check the prerequisites, then install the extension
-#   ./install.sh --check    only report what is present and what is missing
+#   ./install.sh            check the prerequisites, then install
+#   ./install.sh --check    only report what is present or missing
 #   ./install.sh --no-check install without checking first
 #
-# The extension can also be installed directly, without cloning this repo:
+# The extension can also be installed directly, without cloning this
+# repo:
 #
 #   quarto add oeistools/ER2-ENGINE
 set -uo pipefail
@@ -41,8 +42,8 @@ check_quarto() {
 }
 
 # The Python the engine will use, found the same way the engine finds it
-# (src/er2.ts, resolvePython): $ER2_PYTHON, else the interpreter the `er2`
-# command was installed with, else python3.
+# (src/er2.ts, resolvePython): $ER2_PYTHON, else the interpreter the
+# `er2` command was installed with, else python3.
 er2_python() {
   if [ -n "${ER2_PYTHON:-}" ]; then echo "$ER2_PYTHON"; return; fi
   local er2 first second
@@ -51,13 +52,16 @@ er2_python() {
     *.exe|*.EXE)
       # A Windows launcher keeps the interpreter as text near its end.
       local found
-      found=$(tail -c 65536 "$er2" | LC_ALL=C grep -aoE '[A-Za-z]:\\[^"<>|*?]*pythonw?\.exe' | tail -1)
+      found=$(tail -c 65536 "$er2" \
+        | LC_ALL=C grep -aoE '[A-Za-z]:\\[^"<>|*?]*pythonw?\.exe' \
+        | tail -1)
       echo "${found:-python}"; return ;;
   esac
   first=$(head -1 "$er2"); second=$(sed -n 2p "$er2")
   case "$first" in
     '#!/bin/sh'*)
-      # pip's wrapper for a path with spaces: '''exec' "/path/python" ...
+      # pip's wrapper for a path with spaces: '''exec' "/path/python"
+      # ...
       second=${second#\'\'\'exec\' \"}; echo "${second%%\"*}" ;;
     '#!/usr/bin/env '*) echo "${first#\#!/usr/bin/env }" ;;
     '#!'*)              echo "${first#\#!}" ;;
@@ -77,7 +81,8 @@ check_er2() {
     bad "$py cannot import er2 — install ER2 (https://github.com/oeistools/ER2):"
     echo "        uv tool install er2"
     echo
-    echo "        If ER2 is installed in another environment, put this in your document:"
+    echo "        If ER2 is installed in another environment, put"
+    echo "        this in your document:"
     echo "            er2:"
     echo "              python: /path/to/python"
     MISSING=$((MISSING+1)); return
@@ -86,13 +91,24 @@ check_er2() {
 
   # A working ER2 must actually evaluate ER2: ^ is a power, / is exact.
   local answer
-  # compile_er2 makes / exact (ER2 >= 0.8, its D22); before, preparse did
-  answer="$(printf 'import er2\nfrom er2 import prelude\ntry:\n    from er2.preparser import compile_er2\n    code = compile_er2(er2.preparse("2^10 + 1/2"), "<check>", "eval")\nexcept ImportError:\n    code = er2.preparse("2^10 + 1/2")\nprint(eval(code, prelude.namespace()))\n' \
-            | "$py" - 2>&1 | tr -d '[:space:]')"
+  # compile_er2 makes / exact (ER2 >= 0.8, its D22); before, preparse
+  # did
+  answer="$("$py" - 2>&1 <<'PY' | tr -d '[:space:]'
+import er2
+from er2 import prelude
+try:
+    from er2.preparser import compile_er2
+    code = compile_er2(er2.preparse("2^10 + 1/2"), "<check>", "eval")
+except ImportError:
+    code = er2.preparse("2^10 + 1/2")
+print(eval(code, prelude.namespace()))
+PY
+)"
   if [ "$answer" = "2049/2" ]; then
     ok "ER2 evaluates 2^10 + 1/2 exactly"
   else
-    bad "ER2 did not evaluate 2^10 + 1/2 as expected (got: ${answer:-<nothing>})"
+    bad "ER2 did not evaluate 2^10 + 1/2 as expected" \
+      "(got: ${answer:-<nothing>})"
     MISSING=$((MISSING+1))
   fi
 
@@ -125,7 +141,8 @@ if [ "${1:-}" = "--check" ]; then
 fi
 
 if [ "$MISSING" -ne 0 ] && [ "${1:-}" != "--no-check" ]; then
-  echo "Not installing: $MISSING requirement(s) missing (use --no-check to override)."
+  echo "Not installing: $MISSING requirement(s) missing" \
+    "(use --no-check to override)."
   exit 1
 fi
 

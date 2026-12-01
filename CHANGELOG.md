@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Every text file keeps to 79 characters per line and 72 in comments and
+  docstrings; `make lint` and CI check it (`tools/check_widths.py`), and the
+  TypeScript is in `deno fmt` format at that width. Nothing changes for
+  users.
+
 ## [0.2.0] - 2026-11-30
 
 ### Added

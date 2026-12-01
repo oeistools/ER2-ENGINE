@@ -3,7 +3,8 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.png">
-    <img src="assets/logo.png" alt="ER2-ENGINE: a Quarto engine for ER2" width="220">
+    <img src="assets/logo.png" width="220"
+         alt="ER2-ENGINE: a Quarto engine for ER2">
   </picture>
 </p>
 

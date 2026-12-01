@@ -20,15 +20,15 @@ jobs:
 
       - uses: astral-sh/setup-uv@v10.2.0
 
-      # A released ER2 from PyPI, pinned so that a new ER2 release cannot
-      # change the results without a commit here; clean-install.yml takes the
-      # latest. Matplotlib goes into the same environment, because the figure
-      # tests need it and ER2 does not depend on it.
+      # A released ER2 from PyPI, pinned so that a new ER2 release
+      # cannot change the results without a commit here;
+      # clean-install.yml takes the latest. Matplotlib goes into the
+      # same environment, because the figure tests need it and ER2 does
+      # not depend on it.
       - name: Install ER2
-        # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14 only;
-        # with a newer Python
-        # (macOS picked 3.15, 2026-11) it builds from source and fails without
-        # PARI
+        # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14
+        # only; with a newer Python (macOS picked 3.15, 2026-11) it
+        # builds from source and fails without PARI
         run: uv tool install --python 3.14 --with matplotlib er2==0.9.0
 
       - uses: quarto-dev/quarto-actions/setup@v2
@@ -54,6 +54,14 @@ jobs:
           src: _extensions/er2/er2_runner.py
           args: "format --check"
 
+      # 79 characters a line, 72 in comments, in every text file; the
+      # TypeScript in Deno's format at 79, with the Deno Quarto ships.
+      - name: Check line widths and the TypeScript format
+        run: |
+          python3 tools/check_widths.py --skip '(^|/)er2\.(js|xml)$'
+          deno="$(dirname "$(readlink -f "$(command -v quarto)")")"
+          "$deno"/tools/*/deno fmt --check --line-width 79 src/er2.ts
+
       - name: Build the engine from source
         run: make build
 
@@ -69,9 +77,10 @@ jobs:
       - name: Render the documentation site
         run: make docs
 
-      # The suite above runs inside the repository, where `_extensions` and
-      # `_quarto.yml` are already in place. This installs the working tree the
-      # way `quarto add` installs a release, so a file missing from the
-      # extension directory fails here rather than after the tag is pushed.
+      # The suite above runs inside the repository, where `_extensions`
+      # and `_quarto.yml` are already in place. This installs the
+      # working tree the way `quarto add` installs a release, so a file
+      # missing from the extension directory fails here rather than
+      # after the tag is pushed.
       - name: Install this tree as an extension and render with it
         run: ./tests/clean-install.sh --local

@@ -117,10 +117,10 @@ installed ER2; a document with ` ```{er2} ` cells using `sym`, `^`, exact
    representation as display maths; other formats (gfm, docx…) keep it as
    maths too, since pandoc converts it; `#| output: plain` (engine-specific)
    forces text.
-3. Matplotlib figures: the runner forces the Agg backend (ER2 §1.3 notes
-   the silent-Agg trap), and after each cell saves every open figure —
-   SVG for HTML, PDF for LaTeX, PNG otherwise — into `<stem>_files/figure-er2/`,
-   then closes them. `label`, `fig-cap`, `fig-alt`, `fig-width`.
+3. Matplotlib figures: the runner forces the Agg backend (ER2 §1.3 notes the
+   silent-Agg trap), and after each cell saves every open figure — SVG for
+   HTML, PDF for LaTeX, PNG otherwise — into `<stem>_files/figure-er2/`, then
+   closes them. `label`, `fig-cap`, `fig-alt`, `fig-width`.
 4. Freezing: `canFreeze: true`; paths stored in `_freeze/` are relative.
 
 **Acceptance:** tests for LaTeX display, `show()`, inline `latex(f)`,

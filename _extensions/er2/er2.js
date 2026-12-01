@@ -234,7 +234,9 @@ function trimOutput(s) {
 }
 function fence(content) {
   let longest = 0;
-  for (const m of content.matchAll(/^`{3,}/gm)) longest = Math.max(longest, m[0].length);
+  for (const m of content.matchAll(/^`{3,}/gm)) {
+    longest = Math.max(longest, m[0].length);
+  }
   return "`".repeat(Math.max(3, longest + 1));
 }
 function codeBlock(content, attrs) {
@@ -368,7 +370,9 @@ function emitCell(code, result, opts, figureDir2, html) {
         const text = trimOutput(out.text ?? "");
         if (!text) continue;
         if (out.name === "stderr") {
-          if (opts.warning) parts.push(outputDiv("cell-output-stderr", codeBlock(text, "")));
+          if (opts.warning) {
+            parts.push(outputDiv("cell-output-stderr", codeBlock(text, "")));
+          }
         } else if (opts.output === "asis") {
           parts.push("\n" + text + "\n");
         } else {
@@ -393,7 +397,9 @@ function emitCell(code, result, opts, figureDir2, html) {
   const cellAttrs = [
     ".cell"
   ];
-  if (opts.label && !opts.label.startsWith("fig-")) cellAttrs.unshift(`#${opts.label}`);
+  if (opts.label && !opts.label.startsWith("fig-")) {
+    cellAttrs.unshift(`#${opts.label}`);
+  }
   return `
 ::: {${cellAttrs.join(" ")}}
 ${parts.join("")}:::
@@ -422,7 +428,9 @@ function figureFormat(cfg, to) {
 function extensionDir() {
   const url = new URL(".", import.meta.url);
   let path = decodeURIComponent(url.pathname);
-  if (Deno.build.os === "windows" && /^\/[A-Za-z]:/.test(path)) path = path.slice(1);
+  if (Deno.build.os === "windows" && /^\/[A-Za-z]:/.test(path)) {
+    path = path.slice(1);
+  }
   return path;
 }
 function syntaxDefinitionPath(documentDir) {

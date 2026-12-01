@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
 # (c) ER2-ENGINE 2026
-# Install the published extension the way a user does and render with it.
+# Install the published extension the way a user does and render with
+# it.
 #
 #   ./tests/clean-install.sh            install v$(cat VERSION)
 #   ./tests/clean-install.sh v0.1.0     install that release
-#   ./tests/clean-install.sh --local    install from this working tree instead
+#   ./tests/clean-install.sh --local    install this working tree
 #
-# This is the one test that does not use the repository: it runs `quarto add`
-# in an empty directory outside it, so nothing — not `_quarto.yml`, not the
-# `_extensions` at the repository root — can make a broken release look
-# installable. The runner and the syntax definition ship beside the engine;
-# an archive that dropped either would still install.
+# This is the one test that does not use the repository: it runs `quarto
+# add` in an empty directory outside it, so nothing — not `_quarto.yml`,
+# not the `_extensions` at the repository root — can make a broken
+# release look installable. The runner and the syntax definition ship
+# beside the engine; an archive that dropped either would still install.
 set -uo pipefail
 
 REPO_SLUG="${REPO_SLUG:-oeistools/ER2-ENGINE}"
@@ -27,8 +28,9 @@ case "${1:---release}" in
   *) source="$1" ;;
 esac
 
-# Outside the repository, so that a standalone render is really standalone:
-# a document under the project root would find _extensions without installing.
+# Outside the repository, so that a standalone render is really
+# standalone: a document under the project root would find _extensions
+# without installing.
 work="$(mktemp -d "${TMPDIR:-/tmp}/er2-clean-install.XXXXXX")"
 trap 'rm -rf "$work"' EXIT
 
@@ -76,7 +78,8 @@ QMD
 cd "$work" || exit 1
 
 if ! quarto add "$source" --no-prompt >"$work/add.log" 2>&1; then
-  red "ERROR  quarto add $source failed"; sed 's/^/       /' "$work/add.log" | tail -20
+  red "ERROR  quarto add $source failed"
+  sed 's/^/       /' "$work/add.log" | tail -20
   exit 1
 fi
 green "installed $(find "$work/_extensions" -name _extension.yml -exec \
@@ -91,7 +94,8 @@ for f in _extension.yml er2.js er2_runner.py er2.xml; do
 done
 
 if ! quarto render smoke.qmd --to html >"$work/render.log" 2>&1; then
-  red "ERROR  rendering failed"; sed 's/^/       /' "$work/render.log" | tail -30
+  red "ERROR  rendering failed"
+  sed 's/^/       /' "$work/render.log" | tail -30
   exit 1
 fi
 
@@ -105,7 +109,8 @@ check() {
 
 check 'class="sourceCode er2'       'the syntax definition reached pandoc'
 check '<span class="kw">sym</span>' 'ER2 code is highlighted'
-check '<span class="op">^^</span>'  'a block that is not executed is highlighted too'
+check '<span class="op">^^</span>' \
+  'a block that is not executed is highlighted too'
 check '507526619771207'             'the second cell saw the first cell state'
 check 'has 21 digits'               'inline code was evaluated'
 check 'x^{2} + 2 x + 1'             'inline latex() became maths'

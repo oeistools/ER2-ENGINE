@@ -9,12 +9,17 @@
 #   make release   check, then tag the version (bump it first)
 #   make clean     remove rendered output
 #
-# The engine finds ER2 as it would for a user; ER2_PYTHON=/path/to/python
-# points it (and the tests) at a particular ER2 environment.
+# The engine finds ER2 as it would for a user;
+# ER2_PYTHON=/path/to/python points it (and the tests) at a particular
+# ER2 environment.
 
 QUARTO  ?= quarto
 PYTHON  ?= python3
 RUFF    ?= ruff
+# The Deno that Quarto ships, for `deno fmt`; a deno on PATH otherwise.
+DENO    ?= $(firstword $(wildcard $(dir $(realpath $(shell \
+             command -v $(QUARTO))))tools/*/deno) deno)
+WIDTHS  := --skip '(^|/)er2\.(js|xml)$$'
 
 EXT_DIR := _extensions/er2
 ENGINE  := $(EXT_DIR)/er2.js
@@ -63,13 +68,16 @@ docs-preview: build ## Serve the documentation site with live reload
 logo: ## Regenerate assets/ (logo, dark logo, mark) from tools/make_logo.py
 	uvx --with cairosvg python tools/make_logo.py
 
-lint: ## Lint the runner and the tools with ruff
+lint: ## Lint the runner, the tools, the TypeScript and every line's width
 	$(RUFF) check $(RUNNER) tools/
 	$(RUFF) format --check $(RUNNER) tools/
+	$(DENO) fmt --check --line-width 79 $(SOURCE)
+	$(PYTHON) tools/check_widths.py $(WIDTHS)
 
-format: ## Reformat the runner and the tools with ruff
+format: ## Reformat the runner, the tools and the TypeScript
 	$(RUFF) format $(RUNNER) tools/
 	$(RUFF) check --fix $(RUNNER) tools/
+	$(DENO) fmt --line-width 79 $(SOURCE)
 
 doctor: ## Report whether Quarto and ER2 are usable
 	@./install.sh --check

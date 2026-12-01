@@ -1,12 +1,12 @@
 # (c) ER2-ENGINE 2026
 name: clean-install
 
-# Install the published extension the way a user does and render with it.
-# The weekly run is the point: it is what notices a release broken by a newer
-# Quarto or ER2, months after the release itself. Releases published by
-# release.yml are checked by its own verify-install job, because GitHub does
-# not start workflow runs from GITHUB_TOKEN events (PARI-GP-ENGINE learned
-# this the hard way).
+# Install the published extension the way a user does and render with
+# it. The weekly run is the point: it is what notices a release broken
+# by a newer Quarto or ER2, months after the release itself. Releases
+# published by release.yml are checked by its own verify-install job,
+# because GitHub does not start workflow runs from GITHUB_TOKEN events
+# (PARI-GP-ENGINE learned this the hard way).
 
 on:
   schedule:
@@ -33,10 +33,9 @@ jobs:
       - uses: astral-sh/setup-uv@v10.2.0
 
       - name: Install ER2
-        # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14 only;
-        # with a newer Python
-        # (macOS picked 3.15, 2026-11) it builds from source and fails without
-        # PARI
+        # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14
+        # only; with a newer Python (macOS picked 3.15, 2026-11) it
+        # builds from source and fails without PARI
         run: uv tool install --python 3.14 --with matplotlib er2
 
       - uses: quarto-dev/quarto-actions/setup@v2

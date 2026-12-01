@@ -1,18 +1,17 @@
 /*
  * er2.ts — a Quarto execution engine for ER2.
  *
- * Executes ```{er2} cells with ER2 (https://github.com/oeistools/ER2), in
- * one session per document, so symbols and values defined in one cell are
- * visible in the next.
+ * Executes ```{er2} cells with ER2 (https://github.com/oeistools/ER2),
+ * in one session per document, so symbols and values defined in one
+ * cell are visible in the next.
  *
- * Execution model
- * ---------------
- * Every cell and inline expression of the document, in order, goes into one
- * JSON job. The job is written to er2_runner.py, which runs under a Python
- * that can `import er2`, executes everything in a single ER2 namespace, and
- * answers with one JSON result: per cell, a notebook-shaped list of outputs
- * (streams, display bundles, figures, an error). There is no Jupyter kernel
- * in between, and — unlike PARI-GP-ENGINE, which has to split gp's text on
+ * Execution model --------------- Every cell and inline expression of
+ * the document, in order, goes into one JSON job. The job is written to
+ * er2_runner.py, which runs under a Python that can `import er2`,
+ * executes everything in a single ER2 namespace, and answers with one
+ * JSON result: per cell, a notebook-shaped list of outputs (streams,
+ * display bundles, figures, an error). There is no Jupyter kernel in
+ * between, and — unlike PARI-GP-ENGINE, which has to split gp's text on
  * sentinel lines — nothing is parsed out of free text.
  */
 
@@ -34,14 +33,17 @@ let quarto: QuartoAPI;
 
 const kEngineName = "er2";
 const kCellLanguage = "er2";
-/** Class put on emitted code blocks; matches <language name="ER2"> in er2.xml. */
+/**
+ * Class put on emitted code blocks; it matches
+ * <language name="ER2"> in er2.xml.
+ */
 const kHighlightLanguage = "er2";
 const kSyntaxDefinition = "er2.xml";
 const kRunner = "er2_runner.py";
 
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------
 // Configuration
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------
 
 interface Er2Config {
   python?: string;
@@ -157,23 +159,26 @@ function readCellOptions(
     label: typeof o.label === "string" ? o.label : undefined,
     figCap: typeof o["fig-cap"] === "string" ? o["fig-cap"] : undefined,
     figAlt: typeof o["fig-alt"] === "string" ? o["fig-alt"] : undefined,
-    figWidth: o["fig-width"] !== undefined ? String(o["fig-width"]) : undefined,
+    figWidth: o["fig-width"] !== undefined
+      ? String(o["fig-width"])
+      : undefined,
   };
 }
 
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------
 // Finding a Python with ER2
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------
 
 /**
- * The interpreter that has ER2: `er2: python:` if the document names one,
- * then $ER2_PYTHON, then the interpreter of the `er2` command on PATH, then
- * `python3`.
+ * The interpreter that has ER2: `er2: python:` if the document names
+ * one, then $ER2_PYTHON, then the interpreter of the `er2` command on
+ * PATH, then `python3`.
  *
- * The `er2` command is the one thing every install route leaves behind —
- * `uv tool install`, `pipx` and `pip install` all write a script whose
- * shebang is the interpreter of the environment ER2 lives in. Reading it
- * finds that environment without the author having to know where it is.
+ * The `er2` command is the one thing every install route leaves behind
+ * — `uv tool install`, `pipx` and `pip install` all write a script
+ * whose shebang is the interpreter of the environment ER2 lives in.
+ * Reading it finds that environment without the author having to know
+ * where it is.
  */
 function resolvePython(cfg: Er2Config): string[] {
   if (cfg.python) return [cfg.python];
@@ -199,7 +204,9 @@ function er2Interpreter(): string[] | undefined {
   return undefined;
 }
 
-function readHeadAndTail(path: string): { head: string; tail: string } | undefined {
+function readHeadAndTail(
+  path: string,
+): { head: string; tail: string } | undefined {
   try {
     const file = Deno.openSync(path, { read: true });
     try {
@@ -208,7 +215,8 @@ function readHeadAndTail(path: string): { head: string; tail: string } | undefin
         const buf = new Uint8Array(length);
         file.seekSync(at, Deno.SeekMode.Start);
         const n = file.readSync(buf) ?? 0;
-        // latin1 keeps every byte, so a binary launcher decodes without loss.
+        // latin1 keeps every byte, so a binary launcher decodes without
+        // loss.
         return new TextDecoder("latin1").decode(buf.subarray(0, n));
       };
       const tailLength = Math.min(65536, size);
@@ -225,10 +233,10 @@ function readHeadAndTail(path: string): { head: string; tail: string } | undefin
 }
 
 /**
- * The interpreter named by a script's first line. pip writes `#!/path/python`
- * when it can, and otherwise — for a path with spaces, or longer than the
- * kernel allows in a shebang — `#!/bin/sh` followed by
- * `'''exec' "/path/python" "$0" "$@"`.
+ * The interpreter named by a script's first line. pip writes
+ * `#!/path/python` when it can, and otherwise — for a path with spaces,
+ * or longer than the kernel allows in a shebang — `#!/bin/sh` followed
+ * by `'''exec' "/path/python" "$0" "$@"`.
  */
 function interpreterInScript(head: string): string[] | undefined {
   const [first, second = ""] = head.split(/\r?\n/, 2);
@@ -242,13 +250,16 @@ function interpreterInScript(head: string): string[] | undefined {
 }
 
 /**
- * The interpreter recorded inside a Windows launcher. Both kinds keep it as
- * text near the end of the .exe: pip's (distlib) as a `#!C:\...\python.exe`
- * line before the zip it appends, uv's trampoline as the bare path before
- * its trailer. Either way it is the last `X:\...\python.exe` in the file.
+ * The interpreter recorded inside a Windows launcher. Both kinds keep
+ * it as text near the end of the .exe: pip's (distlib) as a
+ * `#!C:\...\python.exe` line before the zip it appends, uv's trampoline
+ * as the bare path before its trailer. Either way it is the last
+ * `X:\...\python.exe` in the file.
  */
 function interpreterInLauncher(tail: string): string[] | undefined {
-  const paths = [...tail.matchAll(/[A-Za-z]:\\[^\0\r\n"<>|*?]*?pythonw?\.exe/gi)];
+  const paths = [
+    ...tail.matchAll(/[A-Za-z]:\\[^\0\r\n"<>|*?]*?pythonw?\.exe/gi),
+  ];
   if (paths.length === 0) return undefined;
   return [paths[paths.length - 1][0]];
 }
@@ -256,12 +267,14 @@ function interpreterInLauncher(tail: string): string[] | undefined {
 const kMissingPython = (python: string) =>
   `ER2-ENGINE could not start Python ("${python}").\n\n` +
   `Install ER2 (https://github.com/oeistools/ER2) so that the "er2" command ` +
-  `is on your PATH, or point the engine at a Python that can "import er2":\n\n` +
-  `    ---\n    engine: er2\n    er2:\n      python: /path/to/python\n    ---\n`;
+  `is on your PATH, or point the engine at a Python that can ` +
+  `"import er2":\n\n` +
+  `    ---\n    engine: er2\n    er2:\n` +
+  `      python: /path/to/python\n    ---\n`;
 
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------
 // Running ER2
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------
 
 interface FigureRequest {
   format: string;
@@ -360,18 +373,20 @@ async function runEr2(
   return parsed.items ?? [];
 }
 
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------
 // Markdown emission
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------
 
 function trimOutput(s: string): string {
   return s.replace(/^\s*\n/, "").replace(/\s+$/, "");
 }
 
-/** Fence long enough not to be closed by backticks inside the content. */
+/** A fence longer than any run of backticks in the content. */
 function fence(content: string): string {
   let longest = 0;
-  for (const m of content.matchAll(/^`{3,}/gm)) longest = Math.max(longest, m[0].length);
+  for (const m of content.matchAll(/^`{3,}/gm)) {
+    longest = Math.max(longest, m[0].length);
+  }
   return "`".repeat(Math.max(3, longest + 1));
 }
 
@@ -385,17 +400,18 @@ function outputDiv(kind: string, body: string): string {
 }
 
 /**
- * The markdown for a display bundle, choosing as a notebook front end does:
- * markdown first (ER2's `Tex`, i.e. `latex(f)` and `show(f)`), then — for an
- * HTML page — HTML (a pandas table, say), then LaTeX (every ER2 type and SymPy
- * expression), then plain text.
+ * The markdown for a display bundle, choosing as a notebook front end
+ * does: markdown first (ER2's `Tex`, i.e. `latex(f)` and `show(f)`),
+ * then — for an HTML page — HTML (a pandas table, say), then LaTeX
+ * (every ER2 type and SymPy expression), then plain text.
  *
- * LaTeX goes in as maths, which pandoc carries into every output format —
- * MathJax in HTML, real maths in PDF, OMML in docx — so it needs no special
- * case. HTML does: outside an HTML page it would be dropped or printed as
- * tags, so there it is skipped in favour of the next representation. No ER2
- * type has an HTML form, so this changes nothing for ER2's own values.
- * `latex: false` skips markdown and LaTeX, not HTML.
+ * LaTeX goes in as maths, which pandoc carries into every output format
+ * — MathJax in HTML, real maths in PDF, OMML in docx — so it needs no
+ * special case. HTML does: outside an HTML page it would be dropped or
+ * printed as tags, so there it is skipped in favour of the next
+ * representation. No ER2 type has an HTML form, so this changes nothing
+ * for ER2's own values. `latex: false` skips markdown and LaTeX, not
+ * HTML.
  */
 function displayMarkdown(
   data: Record<string, string>,
@@ -417,9 +433,10 @@ function displayMarkdown(
 }
 
 /**
- * SymPy's `_repr_latex_` is `$\displaystyle …$`: inline maths forced to look
- * like display maths, which is how a notebook gets a large formula into a
- * one-line output area. A document has display maths, so it gets that.
+ * SymPy's `_repr_latex_` is `$\displaystyle …$`: inline maths forced to
+ * look like display maths, which is how a notebook gets a large formula
+ * into a one-line output area. A document has display maths, so it gets
+ * that.
  */
 function displayMath(latex: string): string {
   const m = latex.trim().match(/^\$\\displaystyle\s*([\s\S]*)\$$/);
@@ -427,20 +444,21 @@ function displayMath(latex: string): string {
 }
 
 /**
- * Inline code: `` `{er2} expr` `` in prose. Quarto's own inline syntax, matched
- * only outside fenced blocks so that a documentation page may show the syntax
- * without it being evaluated.
+ * Inline code: `` `{er2} expr` `` in prose. Quarto's own inline syntax,
+ * matched only outside fenced blocks so that a documentation page may
+ * show the syntax without it being evaluated.
  *
- * The opening backtick must stand alone: in prose such as "` ```{er2} ` cells"
- * the `{er2}` follows a run of backticks, and is a code span that *shows* a
- * cell fence, not an expression. Without the lookbehind that span was read
- * as an empty expression and the render failed with a bare SyntaxError.
- * The expression must also be separated from `{er2}` by whitespace and not be
- * blank, which is Quarto's own rule for inline code.
+ * The opening backtick must stand alone: in prose such as "` ```{er2} `
+ * cells" the `{er2}` follows a run of backticks, and is a code span
+ * that *shows* a cell fence, not an expression. Without the lookbehind
+ * that span was read as an empty expression and the render failed with
+ * a bare SyntaxError. The expression must also be separated from
+ * `{er2}` by whitespace and not be blank, which is Quarto's own rule
+ * for inline code.
  */
 const kInlineEr2 = /(?<!`)`\{er2\}\s+([^`\s][^`]*)`(?!`)/g;
 
-/** Split markdown into fenced-code and prose runs; only prose is scanned. */
+/** Split markdown into fenced code and prose; prose is scanned. */
 function proseRuns(md: string): { text: string; code: boolean }[] {
   const runs: { text: string; code: boolean }[] = [];
   const fence = /^(\s*)(`{3,}|~{3,}).*$/gm;
@@ -482,9 +500,9 @@ function substituteInline(md: string, values: string[]): string {
 }
 
 /**
- * The text an inline expression is replaced by: its markdown if it has one
- * (so `` `{er2} latex(f)` `` is inline maths, as in ER2's Jupyter route),
- * otherwise its plain text, on one line.
+ * The text an inline expression is replaced by: its markdown if it has
+ * one (so `` `{er2} latex(f)` `` is inline maths, as in ER2's Jupyter
+ * route), otherwise its plain text, on one line.
  */
 function inlineValue(result: ItemResult | undefined, cfg: Er2Config): string {
   const out = result?.outputs[0];
@@ -497,15 +515,18 @@ function inlineValue(result: ItemResult | undefined, cfg: Er2Config): string {
 }
 
 function attrEscape(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  return s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(
+    /</g,
+    "&lt;",
+  );
 }
 
 /**
- * A figure, written by the runner into the document's `_files` directory
- * (which Quarto already copies next to the output and cleans up) and
- * referenced as an image. A `fig-` label makes it cross-referenceable; only
- * the first figure of a cell can carry the label, as in Quarto's Jupyter
- * engine.
+ * A figure, written by the runner into the document's `_files`
+ * directory (which Quarto already copies next to the output and cleans
+ * up) and referenced as an image. A `fig-` label makes it
+ * cross-referenceable; only the first figure of a cell can carry the
+ * label, as in Quarto's Jupyter engine.
  */
 function emitFigure(path: string, opts: CellOptions, first: boolean): string {
   const attrs: string[] = [];
@@ -530,7 +551,9 @@ function emitCell(
   if (opts.echo) {
     const classes = [kHighlightLanguage, "cell-code", ...opts.classes]
       .map((c) => `.${c}`).join(" ");
-    const attr = opts.filename ? `${classes} filename="${opts.filename}"` : classes;
+    const attr = opts.filename
+      ? `${classes} filename="${opts.filename}"`
+      : classes;
     parts.push(codeBlock(code.replace(/\s+$/, ""), ` {${attr}}`));
   }
 
@@ -541,7 +564,9 @@ function emitCell(
         const text = trimOutput(out.text ?? "");
         if (!text) continue;
         if (out.name === "stderr") {
-          if (opts.warning) parts.push(outputDiv("cell-output-stderr", codeBlock(text, "")));
+          if (opts.warning) {
+            parts.push(outputDiv("cell-output-stderr", codeBlock(text, "")));
+          }
         } else if (opts.output === "asis") {
           parts.push("\n" + text + "\n");
         } else {
@@ -550,32 +575,44 @@ function emitCell(
       } else if (out.type === "display") {
         if (opts.output === "asis") {
           const d = out.data ?? {};
-          parts.push("\n" + (d["text/markdown"] ?? d["text/plain"] ?? "") + "\n");
+          parts.push(
+            "\n" + (d["text/markdown"] ?? d["text/plain"] ?? "") + "\n",
+          );
         } else {
           parts.push(displayMarkdown(out.data ?? {}, opts, html));
         }
       } else if (out.type === "figure") {
-        parts.push(emitFigure(`${figureDir}/${out.name}`, opts, figures === 0));
+        parts.push(
+          emitFigure(`${figureDir}/${out.name}`, opts, figures === 0),
+        );
         figures += 1;
       } else if (out.type === "error") {
-        parts.push(outputDiv("cell-output-error", codeBlock(trimOutput(out.traceback ?? ""), "")));
+        parts.push(
+          outputDiv(
+            "cell-output-error",
+            codeBlock(trimOutput(out.traceback ?? ""), ""),
+          ),
+        );
       }
     }
   }
 
   if (parts.length === 0) return "";
   const cellAttrs = [".cell"];
-  if (opts.label && !opts.label.startsWith("fig-")) cellAttrs.unshift(`#${opts.label}`);
+  if (opts.label && !opts.label.startsWith("fig-")) {
+    cellAttrs.unshift(`#${opts.label}`);
+  }
   return `\n::: {${cellAttrs.join(" ")}}\n${parts.join("")}:::\n\n`;
 }
 
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------
 // Engine
-// ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------
 
 /**
- * Where figures for `input` are written: the `<stem>_files` directory Quarto
- * already knows how to copy next to the output and clean up afterwards.
+ * Where figures for `input` are written: the `<stem>_files` directory
+ * Quarto already knows how to copy next to the output and clean up
+ * afterwards.
  */
 function figureDir(input: string, cwd: string): {
   absolute: string;
@@ -592,15 +629,15 @@ function figureDir(input: string, cwd: string): {
   };
 }
 
-/** Whether pandoc's target `to` is an HTML page, which can take raw HTML. */
+/** Whether pandoc's target `to` is HTML, which takes raw HTML. */
 function isHtmlFormat(to: string): boolean {
   return /html|revealjs|epub|dashboard/i.test(to);
 }
 
 /**
- * The figure format the output format wants: vector for HTML (sharp at any
- * zoom) and PDF (so LaTeX can include it), bitmap for everything else, which
- * may not read SVG (docx, for one, before Word 2016).
+ * The figure format the output format wants: vector for HTML (sharp at
+ * any zoom) and PDF (so LaTeX can include it), bitmap for everything
+ * else, which may not read SVG (docx, for one, before Word 2016).
  */
 function figureFormat(cfg: Er2Config, to: string): string {
   if (cfg.figFormat) return cfg.figFormat;
@@ -609,27 +646,32 @@ function figureFormat(cfg: Er2Config, to: string): string {
   return "png";
 }
 
-/** Directory holding this engine's files, so we can find er2.xml and the runner. */
+/** The directory of this engine's files: er2.xml and the runner. */
 function extensionDir(): string {
   const url = new URL(".", import.meta.url);
   let path = decodeURIComponent(url.pathname);
   // file:///C:/... has a pathname of /C:/...
-  if (Deno.build.os === "windows" && /^\/[A-Za-z]:/.test(path)) path = path.slice(1);
+  if (Deno.build.os === "windows" && /^\/[A-Za-z]:/.test(path)) {
+    path = path.slice(1);
+  }
   return path;
 }
 
 /**
- * The path to hand pandoc for the syntax definition, relative to the document.
+ * The path to hand pandoc for the syntax definition, relative to the
+ * document.
  *
  * It has to be relative because a frozen execution result is stored in
- * `_freeze/`, which is committed and replayed on other machines and in CI. An
- * absolute path baked in there would not exist on the next machine, and the
- * document would lose its highlighting or fail to render.
+ * `_freeze/`, which is committed and replayed on other machines and in
+ * CI. An absolute path baked in there would not exist on the next
+ * machine, and the document would lose its highlighting or fail to
+ * render.
  *
- * The base is `options.cwd`, which is the document's own directory — and is
- * also what pandoc runs in. `options.target.input` is *not* usable here: it is
- * absolute when the file is part of a project render but relative when it is
- * rendered on its own. (Both lessons are PARI-GP-ENGINE's.)
+ * The base is `options.cwd`, which is the document's own directory —
+ * and is also what pandoc runs in. `options.target.input` is *not*
+ * usable here: it is absolute when the file is part of a project render
+ * but relative when it is rendered on its own. (Both lessons are
+ * PARI-GP-ENGINE's.)
  */
 function syntaxDefinitionPath(documentDir: string): string {
   const norm = (p: string) => p.replace(/\\/g, "/").replace(/\/+$/, "");
@@ -692,7 +734,9 @@ const er2Engine: ExecutionEngineDiscovery = {
         ),
 
       execute: async (options: ExecuteOptions): Promise<ExecuteResult> => {
-        const cfg = readConfig(options.format?.metadata ?? options.target.metadata);
+        const cfg = readConfig(
+          options.format?.metadata ?? options.target.metadata,
+        );
         const chunks = await quarto.markdownRegex.breakQuartoMd(
           options.target.markdown,
         );
@@ -701,9 +745,9 @@ const er2Engine: ExecutionEngineDiscovery = {
         const format = figureFormat(cfg, to);
         const htmlish = isHtmlFormat(to);
 
-        // Pass 1: collect every cell and inline expression we are going to
-        // run, in document order, so that `` `{er2} p` `` in prose sees
-        // exactly the state the cells above it left behind.
+        // Pass 1: collect every cell and inline expression we are going
+        // to run, in document order, so that `` `{er2} p` `` in prose
+        // sees exactly the state the cells above it left behind.
         const cells = chunks.cells.map((cell) => {
           const isEr2 = typeof cell.cell_type === "object" &&
             cell.cell_type.language === kCellLanguage;
@@ -764,7 +808,8 @@ const er2Engine: ExecutionEngineDiscovery = {
                 `ER2 error in the inline expression \`{er2} ${expr}\`:\n\n` +
                   `${trimOutput(e?.traceback ?? "")}\n\n` +
                   `Set "error: true" under "er2:" in the front matter to ` +
-                  `show the error in the rendered document instead of stopping.`,
+                  `show the error in the rendered document ` +
+                  `instead of stopping.`,
               );
             }
             out.push(substituteInline(
@@ -806,12 +851,15 @@ const er2Engine: ExecutionEngineDiscovery = {
           filters: [],
         };
 
-        // Hand pandoc the syntax definition so ```{er2} cells are highlighted
-        // without the author having to wire up `syntax-definitions` by hand.
+        // Hand pandoc the syntax definition so ```{er2} cells are
+        // highlighted without the author having to wire up
+        // `syntax-definitions` by hand.
         if (cfg.highlight) {
           const xml = syntaxDefinitionPath(options.cwd);
           const existing = options.format?.pandoc?.["syntax-definitions"];
-          const defs = Array.isArray(existing) ? [...existing as string[]] : [];
+          const defs = Array.isArray(existing)
+            ? [...existing as string[]]
+            : [];
           if (!defs.some((d) => String(d).endsWith(kSyntaxDefinition))) {
             defs.push(xml);
           }

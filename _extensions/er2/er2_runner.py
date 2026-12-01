@@ -9,18 +9,19 @@ namespace, in document order, so state carries from cell to cell.
 Job::
 
     {"items": [{"kind": "cell" | "inline", "code": "...",
-                "figures": {"format": "svg", "dir": "...", "stem": "..."}}],
+                "figures": {"format": "svg", "dir": "...", "stem":
+                "..."}}],
      "prelude": "...", "figure_dpi": 96}
 
 Result::
 
     {"er2": "0.7.0", "items": [{"outputs": [...], "error": false}]}
 
-where each output is ``{"type": "stream", "name": "stdout", "text": ...}``,
-``{"type": "display", "data": {mime: text}}``, ``{"type": "figure",
-"path": ...}`` or ``{"type": "error", "ename", "evalue", "traceback"}``
--- the shape of a notebook's outputs, because that is what an ER2 user
-expects a cell to produce.
+where each output is ``{"type": "stream", "name": "stdout", "text":
+...}``, ``{"type": "display", "data": {mime: text}}``, ``{"type":
+"figure", "path": ...}`` or ``{"type": "error", "ename", "evalue",
+"traceback"}`` -- the shape of a notebook's outputs, because that is
+what an ER2 user expects a cell to produce.
 
 Only stdlib and ``er2`` are used.  The job's JSON is the whole protocol:
 there are no sentinels to parse, and user ``print`` cannot reach the
@@ -40,7 +41,8 @@ import warnings
 
 # Matplotlib must never pick a GUI backend while rendering: with no
 # display it would fall back to Agg *silently* and every figure would be
-# lost (ER2 ARCHITECTURE.md §1.3).  Agg is set before anything imports it.
+# lost (ER2 ARCHITECTURE.md §1.3).  Agg is set before anything imports
+# it.
 os.environ.setdefault("MPLBACKEND", "Agg")
 # With Agg, plt.show() warns that it cannot show a window; the figure is
 # saved after the cell anyway, and plt.show() ends most plotting code
@@ -123,13 +125,14 @@ class Runner:
     """Run cells in one ER2 namespace and record what they produce."""
 
     def __init__(self, namespace, prelude, job):
-        """Keep the namespace, the prelude module and the job settings."""
+        """Keep the namespace, the prelude and the job settings."""
         self.namespace = namespace
         self.prelude = prelude
         self.dpi = job.get("figure_dpi", 96)
         self.outputs = None  # the current cell's output list
 
-    # -- output recording -------------------------------------------------
+    # -- output recording
+    # -------------------------------------------------
 
     def stream(self, name, text):
         """Append ``text`` to the current cell's ``name`` stream."""
@@ -152,7 +155,8 @@ class Runner:
         for obj in objs:
             self.display(latex(obj, display=True))
 
-    # -- execution --------------------------------------------------------
+    # -- execution
+    # --------------------------------------------------------
 
     def run_cell(self, source, filename, figures):
         """Run one cell; return its record."""
@@ -181,7 +185,7 @@ class Runner:
         return record
 
     def run_inline(self, expression):
-        """Evaluate an inline expression; return its text or its error."""
+        """Evaluate an inline expression; return text or an error."""
         self.outputs = []
         try:
             with Capture(self):
@@ -255,9 +259,9 @@ def exact(tree, filename):
     """Make ``/`` and ``**`` exact, as ER2 compiles its code.
 
     Since ER2 0.8 (its D22) integers are plain ``int`` and the preparser
-    leaves ``/`` alone: ``er2.preparser.exact_tree`` makes it exact on the
-    syntax tree, so ``1/3`` is ``1/3`` and not ``0.333...``.  Without it,
-    as in ER2 0.7, the tree is returned as it is.
+    leaves ``/`` alone: ``er2.preparser.exact_tree`` makes it exact on
+    the syntax tree, so ``1/3`` is ``1/3`` and not ``0.333...``.
+    Without it, as in ER2 0.7, the tree is returned as it is.
     """
     try:
         from er2.preparser import exact_tree
@@ -274,7 +278,7 @@ def preparse(source, filename):
 
 
 def ends_with_semicolon(source):
-    """Whether the last token of ``source`` (comments aside) is ``;``."""
+    """Whether ``source`` ends with ``;``, comments aside."""
     ignored = {
         tokenize.COMMENT,
         tokenize.NL,
@@ -294,11 +298,12 @@ def ends_with_semicolon(source):
 
 
 def is_plot_artist(value):
-    """Whether ``value`` is what a Matplotlib call returns, not a result.
+    """Whether ``value`` is a Matplotlib artist, not a result.
 
     ``plt.plot(...)`` as the last line of a cell returns a list of
     ``Line2D``; a notebook shows its repr above the figure, which is
-    noise in a document.  The figure itself is what the author asked for.
+    noise in a document.  The figure itself is what the author asked
+    for.
     """
     if isinstance(value, (list, tuple)) and value:
         return all(is_plot_artist(item) for item in value)
@@ -306,7 +311,7 @@ def is_plot_artist(value):
 
 
 def bundle(value):
-    """Return the MIME bundle of ``value``, as a notebook would show it."""
+    """Return the MIME bundle of ``value``, as a notebook shows it."""
     data = {"text/plain": text_of(value)}
     for mime, method in (
         ("text/latex", "_repr_latex_"),
@@ -325,12 +330,12 @@ def bundle(value):
 
 
 def text_of(value):
-    """Plain text of a value: ``str`` for strings, ``repr`` otherwise."""
+    """Plain text of a value: ``str`` of a string, else ``repr``."""
     return value if isinstance(value, str) else repr(value)
 
 
 def error_output(exc):
-    """Format ``exc`` as ER2 does: without the runner's or ER2's frames."""
+    """Format ``exc`` as ER2 does, with no runner or ER2 frames."""
     if isinstance(exc, SyntaxError):
         # As Python reports a syntax error in a script: no stack, just
         # the offending ER2 line.  The preparser raises from its own
@@ -350,7 +355,8 @@ def error_output(exc):
         while len(frames) > 1 and _is_internal(frames[-1].filename):
             frames.pop()
         for frame in frames:
-            # Columns refer to the preparsed line, not the ER2 one shown.
+            # Columns refer to the preparsed line, not the ER2 one
+            # shown.
             if frame.filename.startswith("<"):
                 frame.colno = frame.end_colno = None
         part.stack = traceback.StackSummary.from_list(frames)
@@ -385,9 +391,10 @@ class Capture:
     """Route a cell's output into its record, at both levels.
 
     Python-level writes go through ``sys.stdout``/``sys.stderr`` objects
-    that record in order, so ``print`` and ``show`` interleave correctly.
-    Descriptors 1 and 2 are pointed at temporary files as well, because
-    C code (PARI's warnings, for one) writes to them directly.
+    that record in order, so ``print`` and ``show`` interleave
+    correctly. Descriptors 1 and 2 are pointed at temporary files as
+    well, because C code (PARI's warnings, for one) writes to them
+    directly.
     """
 
     def __init__(self, runner):
@@ -400,7 +407,11 @@ class Capture:
         sys.stderr.flush()
         self.saved = (sys.stdout, sys.stderr)
         # Closed in __exit__, which is what a context manager would do.
-        self.files = [tempfile.TemporaryFile() for _ in range(2)]  # noqa: SIM115
+        # They live as long as the job, hence no `with` (SIM115).
+        self.files = [
+            tempfile.TemporaryFile()  # noqa: SIM115
+            for _ in range(2)
+        ]
         self.fds = [os.dup(1), os.dup(2)]
         for target, file in zip((1, 2), self.files, strict=True):
             os.dup2(file.fileno(), target)

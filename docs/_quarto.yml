@@ -32,7 +32,8 @@ website:
   page-footer:
     center: "MIT licensed. ER2 is MIT licensed by its authors."
 
-# Every page runs on the engine, so a broken engine breaks the site build.
+# Every page runs on the engine, so a broken engine breaks the site
+# build.
 engine: er2
 
 format:

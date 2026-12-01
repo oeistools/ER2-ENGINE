@@ -56,7 +56,10 @@ jobs:
 
       # 79 characters a line, 72 in comments, in every text file; the
       # TypeScript in Deno's format at 79, with the Deno Quarto ships.
+      # Linux only: the files are the same everywhere, and on macOS
+      # Quarto ships two Denos, aarch64 and x86_64, both matched.
       - name: Check line widths and the TypeScript format
+        if: runner.os == 'Linux'
         run: |
           python3 tools/check_widths.py --skip '(^|/)er2\.(js|xml)$'
           deno="$(dirname "$(readlink -f "$(command -v quarto)")")"

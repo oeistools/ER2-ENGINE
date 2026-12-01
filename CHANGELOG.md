@@ -8,6 +8,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The README shows the ER2 badge, linked to ER2's documentation.
 - The README shows five badges (version, CI, Quarto, licence,
   documentation): no badges for the release and Pages workflows or the
   technologies, which the text already explains.

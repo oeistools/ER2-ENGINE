@@ -156,8 +156,8 @@ run_case inline \
 run_case display \
   present 'math display">\[\sqrt{x} + \frac{x^{3}}{3}\]' \
     'a SymPy value is display maths' \
-  present 'math inline">\(x^{3} + 3 x^{2} + 3 x + 1\)' \
-    'an ER2 polynomial is inline maths, as in a notebook' \
+  present 'math display">\[x^{3} + 3 x^{2} + 3 x + 1\]' \
+    'an ER2 polynomial is display maths, as a SymPy value' \
   present 'math display">\[\frac{x^{2}}{2}\]' \
     'show() is display maths' \
   absent  '2^3 * 3^2 * 5'       'a trailing ; suppresses the value' \

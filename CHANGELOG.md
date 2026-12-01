@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- CI, the site and releases install ER2 0.9.1. With it, a polynomial or a
+  rational function in an `{er2}` cell is display maths, as a SymPy value
+  is (ER2's `display_math`, on by default); `ER2_DISPLAY_MATH=0` keeps it
+  inline.
 - Every text file keeps to 79 characters per line and 72 in comments and
   docstrings; `make lint` and CI check it (`tools/check_widths.py`), and the
   TypeScript is in `deno fmt` format at that width. Nothing changes for

@@ -223,7 +223,7 @@ installs the working tree instead.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). `er2.xml` comes from
+(c) Enrique Pérez Herrero. MIT, see [LICENSE](LICENSE). `er2.xml` comes from
 [ER2](https://github.com/oeistools/ER2) (`examples/er2.xml`), also MIT.
 
 The extension runs ER2 as an external program, in whatever Python ER2 is

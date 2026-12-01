@@ -8,13 +8,11 @@
   </picture>
 </p>
 
-[![CI](https://github.com/oeistools/ER2-ENGINE/actions/workflows/test.yml/badge.svg)](https://github.com/oeistools/ER2-ENGINE/actions/workflows/test.yml)
-[![Release](https://github.com/oeistools/ER2-ENGINE/actions/workflows/release.yml/badge.svg)](https://github.com/oeistools/ER2-ENGINE/releases/latest)
 [![Version](https://img.shields.io/github/v/release/oeistools/ER2-ENGINE?label=version)](https://github.com/oeistools/ER2-ENGINE/releases/latest)
-[![Pages](https://github.com/oeistools/ER2-ENGINE/actions/workflows/pages.yml/badge.svg)](https://oeistools.github.io/ER2-ENGINE/)
+[![CI](https://github.com/oeistools/ER2-ENGINE/actions/workflows/test.yml/badge.svg)](https://github.com/oeistools/ER2-ENGINE/actions/workflows/test.yml)
 [![Quarto](https://img.shields.io/badge/quarto-%E2%89%A5%201.9-2596be)](https://quarto.org)
-[![ER2](https://img.shields.io/badge/ER2-mathematical%20Python-8a2be2)](https://github.com/oeistools/ER2)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Documentation](https://img.shields.io/badge/docs-Quarto-blue)](https://oeistools.github.io/ER2-ENGINE/)
 
 Run [ER2](https://github.com/oeistools/ER2) code inside
 [Quarto](https://quarto.org) documents as ` ```{er2} ` cells, and have it

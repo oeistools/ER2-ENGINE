@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The README shows five badges (version, CI, Quarto, licence,
+  documentation): no badges for the release and Pages workflows or the
+  technologies, which the text already explains.
 - CI, the site and releases install ER2 0.9.1. With it, a polynomial or a
   rational function in an `{er2}` cell is display maths, as a SymPy value
   is (ER2's `display_math`, on by default); `ER2_DISPLAY_MATH=0` keeps it

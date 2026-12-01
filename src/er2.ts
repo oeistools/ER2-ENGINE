@@ -1,3 +1,4 @@
+// (c) ER2-ENGINE 2026
 /*
  * er2.ts — a Quarto execution engine for ER2.
  *

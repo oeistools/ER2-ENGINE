@@ -13,7 +13,7 @@
 [![Quarto](https://img.shields.io/badge/quarto-%E2%89%A5%201.9-2596be)](https://quarto.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Documentation](https://img.shields.io/badge/docs-Quarto-blue)](https://oeistools.github.io/ER2-ENGINE/)
-[![ER2](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
+[![ER2 — mathematical Python](https://raw.githubusercontent.com/oeistools/ER2/main/assets/er2-badge.svg)](https://oeistools.github.io/ER2/)
 
 Run [ER2](https://github.com/oeistools/ER2) code inside
 [Quarto](https://quarto.org) documents as ` ```{er2} ` cells, and have it

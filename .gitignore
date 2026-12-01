@@ -38,3 +38,7 @@ node_modules/
 deno.lock
 /dist/
 /examples/*.md
+
+# Notes for Claude Code: they stay on disk, never in git (CON-GIT-002)
+/CLAUDE.md
+/CLAUDE.local.md

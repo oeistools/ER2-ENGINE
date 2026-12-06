@@ -82,7 +82,8 @@ What each release of ER2-ENGINE has been tested with:
 
 | ER2-ENGINE | ER2 | Python | Quarto |
 | --- | --- | --- | --- |
-| 0.2.0 | 0.9.1 (CI, Linux and macOS) and 0.10.0 (the test suite, Linux) | 3.12–3.14, as ER2 (CI on 3.14) | 1.9 or newer (tested with 1.9.38) |
+| 0.2.0 (2026-11-30) | 0.9.0 | 3.12–3.14, as ER2 (CI on 3.14) | 1.9 or newer |
+| unreleased (`main`) | 0.9.1 (CI, Linux and macOS); 0.10.0 (the test suite, Linux) | 3.12–3.14 (CI on 3.14) | 1.9 or newer (tested with 1.9.38) |
 
 ER2 releases outside that range may work, but nothing tests them; Python
 3.15 does not, until cypari2, which ER2 depends on, has wheels for it.

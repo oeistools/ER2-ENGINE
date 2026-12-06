@@ -9,8 +9,9 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - A compatibility table in the README: the ER2, Python and Quarto
-  versions each release has been tested with. The test suite passes
-  with ER2 0.10.0 (68 tests).
+  versions each release has been tested with (0.2.0 with ER2 0.9.0;
+  `main` with 0.9.1 in CI). The test suite passes with ER2 0.10.0
+  (68 tests).
 
 ### Changed
 

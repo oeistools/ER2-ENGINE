@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A compatibility table in the README: the ER2, Python and Quarto
+  versions each release has been tested with. The test suite passes
+  with ER2 0.10.0 (68 tests).
+
 ### Changed
 
 - The README shows the ER2 badge, linked to ER2's documentation.

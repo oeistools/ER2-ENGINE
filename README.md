@@ -76,6 +76,17 @@ installed in. So there is no kernel to install and no daemon to restart.
   environment ER2 is installed in is the one documents run in.
 - **Matplotlib**, only for figures, in that same environment.
 
+### Compatibility
+
+What each release of ER2-ENGINE has been tested with:
+
+| ER2-ENGINE | ER2 | Python | Quarto |
+| --- | --- | --- | --- |
+| 0.2.0 | 0.9.1 (CI, Linux and macOS) and 0.10.0 (the test suite, Linux) | 3.12–3.14, as ER2 (CI on 3.14) | 1.9 or newer (tested with 1.9.38) |
+
+ER2 releases outside that range may work, but nothing tests them; Python
+3.15 does not, until cypari2, which ER2 depends on, has wheels for it.
+
 ## Installing
 
 ```bash

@@ -17,6 +17,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- Highlighting: inside brackets (`f(3r)`, `[pi]`) none of ER2's rules
+  applied, because Pandoc's Python definition reads brackets in
+  contexts of its own; `er2.xml`, copied from ER2, opens its own now.
+  It also highlights `oo`, `I`, `pi` and `E` as constants.
 - The test suite needed SymPy: `display.qmd` showed a SymPy value
   (`sqrt(x)`), which from ER2 0.10 is an optional extra. It shows an ER2
   rational function now, printed the same by every ER2 release; the

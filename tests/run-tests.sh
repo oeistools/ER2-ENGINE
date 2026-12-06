@@ -200,6 +200,9 @@ run_case highlight \
   present '<span class="kw">sym</span>'     'sym is a keyword' \
   present '<span class="op">^^</span>'      '^^ is an ER2 operator' \
   present '<span class="bn">3r</span>'      'a raw literal is highlighted' \
+  present 'f(<span class="cn">oo</span>, <span class="bn">4r</span>)' \
+    'oo is a constant, and the rules apply inside brackets' \
+  present 'pari.pi'                          'an attribute is not a constant' \
   present '<span class="co"># a comment with sym and ^ inside</span>' \
     'sym in a comment is not a keyword' \
   present '<span class="st">"sym in a string"</span>' \

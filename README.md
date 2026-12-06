@@ -28,7 +28,7 @@ of extension, the same layout, for a different language. It provides:
 | Part | What it is |
 | --- | --- |
 | **Engine** | A Quarto [engine extension](https://quarto.org/docs/extensions/engine.html) that executes ` ```{er2} ` cells with ER2, one session per document, and puts the results — text, LaTeX, figures — in the rendered document. |
-| **Highlighting** | ER2's own KDE/Skylighting syntax definition (`er2.xml`: `sym`, `5r`, `^^` on top of Python), applied automatically. |
+| **Highlighting** | ER2's own KDE/Skylighting syntax definition (`er2.xml`: `sym`, `5r`, `^^` and the constants `oo`, `I`, `pi`, `E` on top of Python), applied automatically. |
 
 ````markdown
 ---

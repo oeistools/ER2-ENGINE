@@ -9,6 +9,7 @@ format: html
 sym x, y           # a comment with sym and ^ inside
 z = x^2 ^^ 3r
 s = "sym in a string"
+w = f(oo, 4r) + pari.pi
 for k in range(10):
     print(k)
 ```

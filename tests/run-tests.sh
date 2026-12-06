@@ -154,8 +154,8 @@ run_case inline \
     'a bare {er2} with no expression is not evaluated'
 
 run_case display \
-  present 'math display">\[\sqrt{x} + \frac{x^{3}}{3}\]' \
-    'a SymPy value is display maths' \
+  present 'math display">\[- \frac{2 x}{x^{4} + 2 x^{2} + 1}\]' \
+    'an ER2 rational function is display maths' \
   present 'math display">\[x^{3} + 3 x^{2} + 3 x + 1\]' \
     'an ER2 polynomial is display maths, as a SymPy value' \
   present 'math display">\[\frac{x^{2}}{2}\]' \
@@ -177,6 +177,19 @@ if wanted display; then
       'the plain text is shown instead'
   else
     red "  ERROR rendering tests/cases/display.qmd to gfm"; FAIL=$((FAIL+1))
+  fi
+fi
+
+# A SymPy value, only where ER2 has SymPy: from ER2 0.10 it is an
+# optional extra (er2[sympy]), and display.qmd needs none.
+if wanted display-sympy; then
+  if "$PY" -c 'import sympy' >/dev/null 2>&1; then
+    run_case display-sympy \
+      present 'math display">\[\sqrt{x} + \frac{x^{3}}{3}\]' \
+        'a SymPy value is display maths'
+  else
+    echo "• display-sympy"
+    yellow "  SKIP  $PY has no SymPy"; SKIP=$((SKIP+1))
   fi
 fi
 

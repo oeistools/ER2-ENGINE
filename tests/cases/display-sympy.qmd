@@ -1,0 +1,10 @@
+---
+title: "Rich display of a SymPy value"
+engine: er2
+format: html
+---
+
+```{er2}
+sym x
+integrate(x^2, x) + sqrt(x)
+```

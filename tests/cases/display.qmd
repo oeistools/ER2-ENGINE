@@ -10,7 +10,7 @@ expand((x + 1)^3)
 ```
 
 ```{er2}
-integrate(x^2, x) + sqrt(x)
+diff(1/(x^2 + 1), x)
 ```
 
 ```{er2}

@@ -10,10 +10,19 @@ All notable changes to this project are documented here. The format follows
 
 - A compatibility table in the README: the ER2, Python and Quarto
   versions each release has been tested with (0.2.0 with ER2 0.9.0;
-  `main` with 0.9.1 in CI). The test suite passes with ER2 0.10.0
-  (68 tests); with ER2 0.10.0 and no SymPy, only the document that
-  computes `sqrt(x)` stops, with ER2's error naming `er2[sympy]`, which
-  the README's requirements now mention.
+  `main` with 0.9.2 in CI). The test suite passes with ER2 0.10.0; with ER2 0.10.0 and no SymPy, only the document that
+  computes `sqrt(x)` stopped, with ER2's error naming `er2[sympy]`,
+  which the README's requirements now mention.
+- CI tests ER2's `main` branch too (0.10.0, not yet on PyPI), with
+  `er2[sympy]` and without it (tests only: the examples use SymPy).
+
+### Fixed
+
+- The test suite needed SymPy: `display.qmd` showed a SymPy value
+  (`sqrt(x)`), which from ER2 0.10 is an optional extra. It shows an ER2
+  rational function now, printed the same by every ER2 release; the
+  SymPy value moved to `display-sympy.qmd`, skipped when ER2 has no
+  SymPy.
 
 ### Changed
 
@@ -21,7 +30,8 @@ All notable changes to this project are documented here. The format follows
 - The README shows five badges (version, CI, Quarto, licence,
   documentation): no badges for the release and Pages workflows or the
   technologies, which the text already explains.
-- CI, the site and releases install ER2 0.9.1. With it, a polynomial or a
+- CI, the site and releases install ER2 0.9.2, the latest on PyPI (it
+  was 0.9.1). With it, a polynomial or a
   rational function in an `{er2}` cell is display maths, as a SymPy value
   is (ER2's `display_math`, on by default); `ER2_DISPLAY_MATH=0` keeps it
   inline.

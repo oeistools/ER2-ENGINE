@@ -14,22 +14,39 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        er2: ["er2==0.9.2"]
+        full: [true]
+        include:
+          # The ER2 being prepared (0.10: SymPy is an extra), from its
+          # main branch, with SymPy and without it. The documents of
+          # the examples and the site compute with SymPy (groebner,
+          # symbolic matrices), so without it only the tests run.
+          - os: ubuntu-latest
+            er2: "er2[sympy] @ git+https://github.com/oeistools/ER2"
+            full: true
+          - os: ubuntu-latest
+            er2: "er2 @ git+https://github.com/oeistools/ER2"
+            full: false
+    name: test (${{ matrix.os }}, ${{ matrix.er2 }})
 
     steps:
       - uses: actions/checkout@v5
 
       - uses: astral-sh/setup-uv@v10.2.0
 
-      # A released ER2 from PyPI, pinned so that a new ER2 release
-      # cannot change the results without a commit here;
-      # clean-install.yml takes the latest. Matplotlib goes into the
+      # The latest ER2 on PyPI, pinned so that a new ER2 release
+      # cannot change the results without a commit here, and ER2's
+      # main branch (see the matrix); clean-install.yml takes the
+      # latest release. Matplotlib goes into the
       # same environment, because the figure tests need it and ER2 does
       # not depend on it.
       - name: Install ER2
         # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14
         # only; with a newer Python (macOS picked 3.15, 2026-11) it
         # builds from source and fails without PARI
-        run: uv tool install --python 3.14 --with matplotlib er2==0.9.1
+        run: >-
+          uv tool install --python 3.14 --with matplotlib
+          "${{ matrix.er2 }}"
 
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
@@ -75,9 +92,11 @@ jobs:
         run: make test
 
       - name: Render the examples
+        if: matrix.full
         run: make examples
 
       - name: Render the documentation site
+        if: matrix.full
         run: make docs
 
       # The suite above runs inside the repository, where `_extensions`

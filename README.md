@@ -74,6 +74,9 @@ installed in. So there is no kernel to install and no daemon to restart.
   (or `pipx install er2`, or `pip install er2`).
   The engine uses the Python behind the `er2` command, so whatever
   environment ER2 is installed in is the one documents run in.
+  From ER2 0.10 SymPy is an optional extra: documents that compute with
+  it (`sqrt(x)`, `pi`, symbolic matrices) need `uv tool install
+  "er2[sympy]"`; without it such a cell stops with an error that says so.
 - **Matplotlib**, only for figures, in that same environment.
 
 ### Compatibility

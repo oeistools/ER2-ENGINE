@@ -11,7 +11,9 @@ All notable changes to this project are documented here. The format follows
 - A compatibility table in the README: the ER2, Python and Quarto
   versions each release has been tested with (0.2.0 with ER2 0.9.0;
   `main` with 0.9.1 in CI). The test suite passes with ER2 0.10.0
-  (68 tests).
+  (68 tests); with ER2 0.10.0 and no SymPy, only the document that
+  computes `sqrt(x)` stops, with ER2's error naming `er2[sympy]`, which
+  the README's requirements now mention.
 
 ### Changed
 

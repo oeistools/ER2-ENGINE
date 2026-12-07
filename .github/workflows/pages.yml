@@ -33,7 +33,9 @@ jobs:
         # cypari2 (an ER2 dependency) has wheels for CPython 3.12-3.14
         # only; with a newer Python (macOS picked 3.15, 2026-11) it
         # builds from source and fails without PARI
-        run: uv tool install --python 3.14 --with matplotlib er2==0.9.2
+        run: >-
+          uv tool install --python 3.14 --with matplotlib
+          'er2[sympy]==0.10.0'
 
       - uses: quarto-dev/quarto-actions/setup@v2
         with:

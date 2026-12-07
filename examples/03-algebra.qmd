@@ -10,8 +10,9 @@ or SymPy as fits. Adapted from ER2's `examples/algebra.qmd`.
 
 ## Linear algebra
 
-Matrices are SymPy's `Matrix`. Rational entries go to PARI and symbolic
-ones to SymPy, and both routes agree.
+A matrix over Z, Q or rational functions is ER2's `Matrix`, computed by
+PARI, and needs no SymPy; with other entries (`sqrt(2)`, a float) it is
+SymPy's `Matrix`. Both routes agree.
 
 ```{er2}
 A = Matrix([[2, 4, 4], [-6, 6, 12], [10, -4, -16]])
@@ -28,7 +29,8 @@ C = Matrix([[1, 2, 3], [2, 4, 6], [1, 1, 1]])
 print(rank(C), kernel(C)[0].T)
 ```
 
-A symbolic matrix goes to SymPy instead:
+A matrix with symbols is a matrix over rational functions, so it is
+computed by PARI as well:
 
 ```{er2}
 sym c

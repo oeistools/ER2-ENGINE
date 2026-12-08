@@ -10,16 +10,16 @@ All notable changes to this project are documented here. The format follows
 
 - A compatibility table in the README: the ER2, Python and Quarto
   versions each release has been tested with (0.2.0 with ER2 0.9.0;
-  `main` with 0.10.0 and ER2's `main` in CI). The README's requirements
+  `main` with 0.11.0 and ER2's `main` in CI). The README's requirements
   say that SymPy is an optional extra from ER2 0.10.
 - CI tests ER2's `main` branch too, with `er2[sympy]` and without it
   (tests only: the examples use SymPy).
 
 ### Changed
 
-- ER2 0.10.0, now on PyPI, is the release CI, the site and the release
-  workflow install, as `er2[sympy]==0.10.0`; the compatibility table
-  says so.
+- ER2 0.11.0, now on PyPI, is the release CI, the site and the release
+  workflow install, as `er2[sympy]==0.11.0` (0.10.0 before it); the
+  compatibility table says so.
 - `examples/03-algebra.qmd`: matrices over Z, Q or rational functions
   are ER2's `Matrix`, computed by PARI, symbolic ones included.
 

@@ -38,7 +38,7 @@ jobs:
         # builds from source and fails without PARI
         run: >-
           uv tool install --python 3.14 --with matplotlib
-          'er2[sympy]==0.10.0'
+          'er2[sympy]==0.11.0'
 
       - uses: quarto-dev/quarto-actions/setup@v2
         with:
@@ -128,7 +128,7 @@ jobs:
         # builds from source and fails without PARI
         run: >-
           uv tool install --python 3.14 --with matplotlib
-          'er2[sympy]==0.10.0'
+          'er2[sympy]==0.11.0'
 
       - uses: quarto-dev/quarto-actions/setup@v2
         with:

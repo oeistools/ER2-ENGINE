@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
-        er2: ["er2[sympy]==0.10.0"]
+        er2: ["er2[sympy]==0.11.0"]
         full: [true]
         include:
           # The next ER2, from its main branch, with SymPy and without

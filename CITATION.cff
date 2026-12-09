@@ -12,8 +12,8 @@ authors:
     email: "eph.project1500@gmail.com"
 repository-code: "https://github.com/oeistools/ER2-ENGINE"
 url: "https://github.com/oeistools/ER2-ENGINE"
-version: 0.2.0
-date-released: "2026-11-30"
+version: 0.3.0
+date-released: "2026-12-09"
 license: MIT
 keywords:
   - quarto

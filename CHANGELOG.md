@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.3.0] - 2026-12-09
+
+Tested with ER2 0.11.0 and ER2's `main`; highlighting inside brackets
+fixed. Nothing changes in how documents are written.
+
 ### Added
 
 - A compatibility table in the README: the ER2, Python and Quarto
@@ -22,21 +29,6 @@ All notable changes to this project are documented here. The format follows
   compatibility table says so.
 - `examples/03-algebra.qmd`: matrices over Z, Q or rational functions
   are ER2's `Matrix`, computed by PARI, symbolic ones included.
-
-### Fixed
-
-- Highlighting: inside brackets (`f(3r)`, `[pi]`) none of ER2's rules
-  applied, because Pandoc's Python definition reads brackets in
-  contexts of its own; `er2.xml`, copied from ER2, opens its own now.
-  It also highlights `oo`, `I`, `pi` and `E` as constants.
-- The test suite needed SymPy: `display.qmd` showed a SymPy value
-  (`sqrt(x)`), which from ER2 0.10 is an optional extra. It shows an ER2
-  rational function now, printed the same by every ER2 release; the
-  SymPy value moved to `display-sympy.qmd`, skipped when ER2 has no
-  SymPy.
-
-### Changed
-
 - The README shows the ER2 badge, linked to ER2's documentation.
 - The README shows five badges (version, CI, Quarto, licence,
   documentation): no badges for the release and Pages workflows or the
@@ -50,6 +42,18 @@ All notable changes to this project are documented here. The format follows
   docstrings; `make lint` and CI check it (`tools/check_widths.py`), and the
   TypeScript is in `deno fmt` format at that width. Nothing changes for
   users.
+
+### Fixed
+
+- Highlighting: inside brackets (`f(3r)`, `[pi]`) none of ER2's rules
+  applied, because Pandoc's Python definition reads brackets in
+  contexts of its own; `er2.xml`, copied from ER2, opens its own now.
+  It also highlights `oo`, `I`, `pi` and `E` as constants.
+- The test suite needed SymPy: `display.qmd` showed a SymPy value
+  (`sqrt(x)`), which from ER2 0.10 is an optional extra. It shows an ER2
+  rational function now, printed the same by every ER2 release; the
+  SymPy value moved to `display-sympy.qmd`, skipped when ER2 has no
+  SymPy.
 
 ## [0.2.0] - 2026-11-30
 
